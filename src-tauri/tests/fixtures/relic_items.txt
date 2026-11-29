@@ -1,0 +1,603 @@
+Acceltra Prime: Cano;Acceltra Prime Barrel
+Acceltra Prime (Diagrama);Acceltra Prime Blueprint
+Acceltra Prime: Receptor;Acceltra Prime Receiver
+Acceltra Prime: Coronha;Acceltra Prime Stock
+Afentis Prime: Cano;Afentis Prime Barrel
+Afentis Prime: Lâmina;Afentis Prime Blade
+Afentis Prime (Diagrama);Afentis Prime Blueprint
+Afentis Prime: Cabo;Afentis Prime Handle
+Afuris Prime: Cano;Afuris Prime Barrel
+Afuris Prime (Diagrama);Afuris Prime Blueprint
+Afuris Prime: Conexão;Afuris Prime Link
+Afuris Prime: Receptor;Afuris Prime Receiver
+Akarius Prime: Cano;Akarius Prime Barrel
+Akarius Prime (Diagrama);Akarius Prime Blueprint
+Akarius Prime: Conexão;Akarius Prime Link
+Akarius Prime: Receptor;Akarius Prime Receiver
+Akbolto Prime: Cano;Akbolto Prime Barrel
+Akbolto Prime (Diagrama);Akbolto Prime Blueprint
+Akbolto Prime: Conexão;Akbolto Prime Link
+Akbolto Prime: Receptor;Akbolto Prime Receiver
+Akbronco Prime (Diagrama);Akbronco Prime Blueprint
+Akbronco Prime: Conexão;Akbronco Prime Link
+Akjagara Prime: Cano;Akjagara Prime Barrel
+Akjagara Prime (Diagrama);Akjagara Prime Blueprint
+Akjagara Prime: Conexão;Akjagara Prime Link
+Akjagara Prime: Receptor;Akjagara Prime Receiver
+Aklex Prime (Diagrama);Aklex Prime Blueprint
+Aklex Prime: Conexão;Aklex Prime Link
+Akmagnus Prime (Diagrama);Akmagnus Prime Blueprint
+Akmagnus Prime: Conexão;Akmagnus Prime Link
+Aksomati Prime: Cano;Aksomati Prime Barrel
+Aksomati Prime (Diagrama);Aksomati Prime Blueprint
+Aksomati Prime: Conexão;Aksomati Prime Link
+Aksomati Prime: Receptor;Aksomati Prime Receiver
+Akstiletto Prime: Cano;Akstiletto Prime Barrel
+Akstiletto Prime (Diagrama);Akstiletto Prime Blueprint
+Akstiletto Prime: Conexão;Akstiletto Prime Link
+Akstiletto Prime: Receptor;Akstiletto Prime Receiver
+Akvasto Prime (Diagrama);Akvasto Prime Blueprint
+Akvasto Prime: Conexão;Akvasto Prime Link
+Alternox Prime: Cano;Alternox Prime Barrel
+Alternox Prime (Diagrama);Alternox Prime Blueprint
+Alternox Prime: Receptor;Alternox Prime Receiver
+Alternox Prime: Coronha;Alternox Prime Stock
+Ankyros Prime: Lâmina;Ankyros Prime Blade
+Ankyros Prime (Diagrama);Ankyros Prime Blueprint
+Ankyros Prime: Manopla;Ankyros Prime Gauntlet
+Ash Prime (Diagrama);Ash Prime Blueprint
+Ash Prime: Chassi (Diagrama);Ash Prime Chassis Blueprint
+Ash Prime: Neurovisor (Diagrama);Ash Prime Neuroptics Blueprint
+Ash Prime: Sistemas (Diagrama);Ash Prime Systems Blueprint
+Astilla Prime: Cano;Astilla Prime Barrel
+Astilla Prime (Diagrama);Astilla Prime Blueprint
+Astilla Prime: Receptor;Astilla Prime Receiver
+Astilla Prime: Coronha;Astilla Prime Stock
+Athodai Prime: Cano;Athodai Prime Barrel
+Athodai Prime (Diagrama);Athodai Prime Blueprint
+Athodai Prime: Receptor;Athodai Prime Receiver
+Atlas Prime (Diagrama);Atlas Prime Blueprint
+Atlas Prime: Chassi (Diagrama);Atlas Prime Chassis Blueprint
+Atlas Prime: Neurovisor (Diagrama);Atlas Prime Neuroptics Blueprint
+Atlas Prime: Sistemas (Diagrama);Atlas Prime Systems Blueprint
+Estrela Ayatan Âmbar;Ayatan Amber Star
+Ballistica Prime (Diagrama);Ballistica Prime Blueprint
+Ballistica Prime: Membro Inferior;Ballistica Prime Lower Limb
+Ballistica Prime: Receptor;Ballistica Prime Receiver
+Ballistica Prime: Cordão;Ballistica Prime String
+Ballistica Prime: Membro Superior;Ballistica Prime Upper Limb
+Banshee Prime (Diagrama);Banshee Prime Blueprint
+Banshee Prime: Chassi (Diagrama);Banshee Prime Chassis Blueprint
+Banshee Prime: Neurovisor (Diagrama);Banshee Prime Neuroptics Blueprint
+Banshee Prime: Sistemas (Diagrama);Banshee Prime Systems Blueprint
+Baruuk Prime (Diagrama);Baruuk Prime Blueprint
+Baruuk Prime: Chassi (Diagrama);Baruuk Prime Chassis Blueprint
+Baruuk Prime: Neurovisor (Diagrama);Baruuk Prime Neuroptics Blueprint
+Baruuk Prime: Sistemas (Diagrama);Baruuk Prime Systems Blueprint
+Baza Prime: Cano;Baza Prime Barrel
+Baza Prime (Diagrama);Baza Prime Blueprint
+Baza Prime: Receptor;Baza Prime Receiver
+Baza Prime: Coronha;Baza Prime Stock
+Bo Prime (Diagrama);Bo Prime Blueprint
+Bo Prime: Cabo;Bo Prime Handle
+Bo Prime: Ornamento;Bo Prime Ornament
+Boar Prime: Cano;Boar Prime Barrel
+Boar Prime (Diagrama);Boar Prime Blueprint
+Boar Prime: Receptor;Boar Prime Receiver
+Boar Prime: Coronha;Boar Prime Stock
+Boltor Prime: Cano;Boltor Prime Barrel
+Boltor Prime (Diagrama);Boltor Prime Blueprint
+Boltor Prime: Receptor;Boltor Prime Receiver
+Boltor Prime: Coronha;Boltor Prime Stock
+Braton Prime: Cano;Braton Prime Barrel
+Braton Prime (Diagrama);Braton Prime Blueprint
+Braton Prime: Receptor;Braton Prime Receiver
+Braton Prime: Coronha;Braton Prime Stock
+Bronco Prime: Cano;Bronco Prime Barrel
+Bronco Prime (Diagrama);Bronco Prime Blueprint
+Bronco Prime: Receptor;Bronco Prime Receiver
+Burston Prime: Cano;Burston Prime Barrel
+Burston Prime (Diagrama);Burston Prime Blueprint
+Burston Prime: Receptor;Burston Prime Receiver
+Burston Prime: Coronha;Burston Prime Stock
+Caliban Prime (Diagrama);Caliban Prime Blueprint
+Caliban Prime: Chassi (Diagrama);Caliban Prime Chassis Blueprint
+Caliban Prime: Neurovisor (Diagrama);Caliban Prime Neuroptics Blueprint
+Caliban Prime: Sistemas (Diagrama);Caliban Prime Systems Blueprint
+Carrier Prime (Diagrama);Carrier Prime Blueprint
+Carrier Prime: Carapaça;Carrier Prime Carapace
+Carrier Prime: Cérebro;Carrier Prime Cerebrum
+Carrier Prime: Sistemas;Carrier Prime Systems
+Cedo Prime: Cano;Cedo Prime Barrel
+Cedo Prime (Diagrama);Cedo Prime Blueprint
+Cedo Prime: Receptor;Cedo Prime Receiver
+Cedo Prime: Coronha;Cedo Prime Stock
+Cernos Prime (Diagrama);Cernos Prime Blueprint
+Cernos Prime: Empunhadura;Cernos Prime Grip
+Cernos Prime: Membro Inferior;Cernos Prime Lower Limb
+Cernos Prime: Cordão;Cernos Prime String
+Cernos Prime: Membro Superior;Cernos Prime Upper Limb
+Chroma Prime (Diagrama);Chroma Prime Blueprint
+Chroma Prime: Chassi (Diagrama);Chroma Prime Chassis Blueprint
+Chroma Prime: Neurovisor (Diagrama);Chroma Prime Neuroptics Blueprint
+Chroma Prime: Sistemas (Diagrama);Chroma Prime Systems Blueprint
+Citrine Prime (Diagrama);Citrine Prime Blueprint
+Citrine Prime: Chassi (Diagrama);Citrine Prime Chassis Blueprint
+Citrine Prime: Neurovisor (Diagrama);Citrine Prime Neuroptics Blueprint
+Citrine Prime: Sistemas (Diagrama);Citrine Prime Systems Blueprint
+Cobra & Crane Prime: Lâmina;Cobra & Crane Prime Blade
+Cobra & Crane Prime (Diagrama);Cobra & Crane Prime Blueprint
+Cobra & Crane Prime: Guarda;Cobra & Crane Prime Guard
+Cobra & Crane Prime: Punho;Cobra & Crane Prime Hilt
+Corinth Prime: Cano;Corinth Prime Barrel
+Corinth Prime (Diagrama);Corinth Prime Blueprint
+Corinth Prime: Receptor;Corinth Prime Receiver
+Corinth Prime: Coronha;Corinth Prime Stock
+Corufell Prime (Diagrama);Corufell Prime Blueprint
+Corufell Prime: Cabo;Corufell Prime Handle
+Corufell Prime: Receptor;Corufell Prime Receiver
+Corufell Prime: Coronha;Corufell Prime Stock
+Corvas Prime: Cano;Corvas Prime Barrel
+Corvas Prime (Diagrama);Corvas Prime Blueprint
+Corvas Prime: Receptor;Corvas Prime Receiver
+Corvas Prime: Coronha;Corvas Prime Stock
+Daikyu Prime (Diagrama);Daikyu Prime Blueprint
+Daikyu Prime: Empunhadura;Daikyu Prime Grip
+Daikyu Prime: Membro Inferior;Daikyu Prime Lower Limb
+Daikyu Prime: Cordão;Daikyu Prime String
+Daikyu Prime: Membro Superior;Daikyu Prime Upper Limb
+Dakra Prime: Lâmina;Dakra Prime Blade
+Dakra Prime (Diagrama);Dakra Prime Blueprint
+Dakra Prime: Cabo;Dakra Prime Handle
+Destreza Prime: Lâmina;Destreza Prime Blade
+Destreza Prime (Diagrama);Destreza Prime Blueprint
+Destreza Prime: Cabo;Destreza Prime Handle
+Dethcube Prime (Diagrama);Dethcube Prime Blueprint
+Dethcube Prime: Carapaça;Dethcube Prime Carapace
+Dethcube Prime: Cérebro;Dethcube Prime Cerebrum
+Dethcube Prime: Sistemas;Dethcube Prime Systems
+Kamas Duplas Prime: Lâmina;Dual Kamas Prime Blade
+Kamas Duplas Prime (Diagrama);Dual Kamas Prime Blueprint
+Kamas Duplas Prime: Cabo;Dual Kamas Prime Handle
+Keres Duplas Prime: Lâmina;Dual Keres Prime Blade
+Keres Duplas Prime (Diagrama);Dual Keres Prime Blueprint
+Keres Duplas Prime: Cabo;Dual Keres Prime Handle
+Zorens Duplas Prime: Lâmina;Dual Zoren Prime Blade
+Zorens Duplas Prime (Diagrama);Dual Zoren Prime Blueprint
+Zorens Duplas Prime: Cabo;Dual Zoren Prime Handle
+Ember Prime (Diagrama);Ember Prime Blueprint
+Ember Prime: Chassi (Diagrama);Ember Prime Chassis Blueprint
+Ember Prime: Neurovisor (Diagrama);Ember Prime Neuroptics Blueprint
+Ember Prime: Sistemas (Diagrama);Ember Prime Systems Blueprint
+Epitaph Prime: Cano;Epitaph Prime Barrel
+Epitaph Prime (Diagrama);Epitaph Prime Blueprint
+Epitaph Prime: Receptor;Epitaph Prime Receiver
+Equinox Prime (Diagrama);Equinox Prime Blueprint
+Equinox Prime: Chassi (Diagrama);Equinox Prime Chassis Blueprint
+Equinox Prime: Neurovisor (Diagrama);Equinox Prime Neuroptics Blueprint
+Equinox Prime: Sistemas (Diagrama);Equinox Prime Systems Blueprint
+Euphona Prime: Cano;Euphona Prime Barrel
+Euphona Prime (Diagrama);Euphona Prime Blueprint
+Euphona Prime: Receptor;Euphona Prime Receiver
+Fang Prime: Lâmina;Fang Prime Blade
+Fang Prime (Diagrama);Fang Prime Blueprint
+Fang Prime: Cabo;Fang Prime Handle
+Fass;Fass
+Fragor Prime (Diagrama);Fragor Prime Blueprint
+Fragor Prime: Cabo;Fragor Prime Handle
+Fragor Prime: Extremidade;Fragor Prime Head
+Frost Prime (Diagrama);Frost Prime Blueprint
+Frost Prime: Chassi (Diagrama);Frost Prime Chassis Blueprint
+Frost Prime: Neurovisor (Diagrama);Frost Prime Neuroptics Blueprint
+Frost Prime: Sistemas (Diagrama);Frost Prime Systems Blueprint
+Fulmin Prime: Cano;Fulmin Prime Barrel
+Fulmin Prime (Diagrama);Fulmin Prime Blueprint
+Fulmin Prime: Receptor;Fulmin Prime Receiver
+Fulmin Prime: Coronha;Fulmin Prime Stock
+Galatine Prime: Lâmina;Galatine Prime Blade
+Galatine Prime (Diagrama);Galatine Prime Blueprint
+Galatine Prime: Cabo;Galatine Prime Handle
+Gara Prime (Diagrama);Gara Prime Blueprint
+Gara Prime: Chassi (Diagrama);Gara Prime Chassis Blueprint
+Gara Prime: Neurovisor (Diagrama);Gara Prime Neuroptics Blueprint
+Gara Prime: Sistemas (Diagrama);Gara Prime Systems Blueprint
+Garuda Prime (Diagrama);Garuda Prime Blueprint
+Garuda Prime: Chassi (Diagrama);Garuda Prime Chassis Blueprint
+Garuda Prime: Neurovisor (Diagrama);Garuda Prime Neuroptics Blueprint
+Garuda Prime: Sistemas (Diagrama);Garuda Prime Systems Blueprint
+Gauss Prime (Diagrama);Gauss Prime Blueprint
+Gauss Prime: Chassi (Diagrama);Gauss Prime Chassis Blueprint
+Gauss Prime: Neurovisor (Diagrama);Gauss Prime Neuroptics Blueprint
+Gauss Prime: Sistemas (Diagrama);Gauss Prime Systems Blueprint
+Glaive Prime: Lâmina;Glaive Prime Blade
+Glaive Prime (Diagrama);Glaive Prime Blueprint
+Glaive Prime: Disco;Glaive Prime Disc
+Gram Prime: Lâmina;Gram Prime Blade
+Gram Prime (Diagrama);Gram Prime Blueprint
+Gram Prime: Cabo;Gram Prime Handle
+Grendel Prime (Diagrama);Grendel Prime Blueprint
+Grendel Prime: Chassi (Diagrama);Grendel Prime Chassis Blueprint
+Grendel Prime: Neurovisor (Diagrama);Grendel Prime Neuroptics Blueprint
+Grendel Prime: Sistemas (Diagrama);Grendel Prime Systems Blueprint
+Guan Dao Prime: Lâmina;Guandao Prime Blade
+Guan Dao Prime (Diagrama);Guandao Prime Blueprint
+Guan Dao Prime: Cabo;Guandao Prime Handle
+Gunsen Prime: Lâmina;Gunsen Prime Blade
+Gunsen Prime (Diagrama);Gunsen Prime Blueprint
+Gunsen Prime: Cabo;Gunsen Prime Handle
+Gyre Prime (Diagrama);Gyre Prime Blueprint
+Gyre Prime: Chassi (Diagrama);Gyre Prime Chassis Blueprint
+Gyre Prime: Neurovisor (Diagrama);Gyre Prime Neuroptics Blueprint
+Gyre Prime: Sistemas (Diagrama);Gyre Prime Systems Blueprint
+Harrow Prime (Diagrama);Harrow Prime Blueprint
+Harrow Prime: Chassi (Diagrama);Harrow Prime Chassis Blueprint
+Harrow Prime: Neurovisor (Diagrama);Harrow Prime Neuroptics Blueprint
+Harrow Prime: Sistemas (Diagrama);Harrow Prime Systems Blueprint
+Helios Prime (Diagrama);Helios Prime Blueprint
+Helios Prime: Carapaça;Helios Prime Carapace
+Helios Prime: Cérebro;Helios Prime Cerebrum
+Helios Prime: Sistemas;Helios Prime Systems
+Hikou Prime (Diagrama);Hikou Prime Blueprint
+Hikou Prime: Cartucheira;Hikou Prime Pouch
+Hikou Prime: Estrelas;Hikou Prime Stars
+Hildryn Prime (Diagrama);Hildryn Prime Blueprint
+Hildryn Prime: Chassi (Diagrama);Hildryn Prime Chassis Blueprint
+Hildryn Prime: Neurovisor (Diagrama);Hildryn Prime Neuroptics Blueprint
+Hildryn Prime: Sistemas (Diagrama);Hildryn Prime Systems Blueprint
+Hydroid Prime (Diagrama);Hydroid Prime Blueprint
+Hydroid Prime: Chassi (Diagrama);Hydroid Prime Chassis Blueprint
+Hydroid Prime: Neurovisor (Diagrama);Hydroid Prime Neuroptics Blueprint
+Hydroid Prime: Sistemas (Diagrama);Hydroid Prime Systems Blueprint
+Hystrix Prime: Cano;Hystrix Prime Barrel
+Hystrix Prime (Diagrama);Hystrix Prime Blueprint
+Hystrix Prime: Receptor;Hystrix Prime Receiver
+Inaros Prime (Diagrama);Inaros Prime Blueprint
+Inaros Prime: Chassi (Diagrama);Inaros Prime Chassis Blueprint
+Inaros Prime: Neurovisor (Diagrama);Inaros Prime Neuroptics Blueprint
+Inaros Prime: Sistemas (Diagrama);Inaros Prime Systems Blueprint
+Ivara Prime (Diagrama);Ivara Prime Blueprint
+Ivara Prime: Chassi (Diagrama);Ivara Prime Chassis Blueprint
+Ivara Prime: Neurovisor (Diagrama);Ivara Prime Neuroptics Blueprint
+Ivara Prime: Sistemas (Diagrama);Ivara Prime Systems Blueprint
+Jahu;Jahu
+Karyst Prime: Lâmina;Karyst Prime Blade
+Karyst Prime (Diagrama);Karyst Prime Blueprint
+Karyst Prime: Cabo;Karyst Prime Handle
+Kavasa Prime: Faixa;Kavasa Prime Band
+Kavasa Prime: Fivela;Kavasa Prime Buckle
+Kavasa Prime: Coleira Kubrow (Diagrama);Kavasa Prime Kubrow Collar Blueprint
+Kestrel Prime: Lâmina;Kestrel Prime Blade
+Kestrel Prime (Diagrama);Kestrel Prime Blueprint
+Kestrel Prime: Empunhadura;Kestrel Prime Grip
+Khora Prime (Diagrama);Khora Prime Blueprint
+Khora Prime: Chassi (Diagrama);Khora Prime Chassis Blueprint
+Khora Prime: Neurovisor (Diagrama);Khora Prime Neuroptics Blueprint
+Khora Prime: Sistemas (Diagrama);Khora Prime Systems Blueprint
+Khra;Khra
+Knell Prime: Cano;Knell Prime Barrel
+Knell Prime (Diagrama);Knell Prime Blueprint
+Knell Prime: Receptor;Knell Prime Receiver
+Kogake Prime (Diagrama);Kogake Prime Blueprint
+Kogake Prime: Chuteira;Kogake Prime Boot
+Kogake Prime: Manopla;Kogake Prime Gauntlet
+Kompressa Prime: Cano;Kompressa Prime Barrel
+Kompressa Prime (Diagrama);Kompressa Prime Blueprint
+Kompressa Prime: Receptor;Kompressa Prime Receiver
+Kronen Prime: Lâmina;Kronen Prime Blade
+Kronen Prime (Diagrama);Kronen Prime Blueprint
+Kronen Prime: Cabo;Kronen Prime Handle
+Larkspur Prime: Cano;Larkspur Prime Barrel
+Larkspur Prime (Diagrama);Larkspur Prime Blueprint
+Larkspur Prime: Receptor;Larkspur Prime Receiver
+Larkspur Prime: Coronha;Larkspur Prime Stock
+Latron Prime: Cano;Latron Prime Barrel
+Latron Prime (Diagrama);Latron Prime Blueprint
+Latron Prime: Receptor;Latron Prime Receiver
+Latron Prime: Coronha;Latron Prime Stock
+Lavos Prime (Diagrama);Lavos Prime Blueprint
+Lavos Prime: Chassi (Diagrama);Lavos Prime Chassis Blueprint
+Lavos Prime: Neurovisor (Diagrama);Lavos Prime Neuroptics Blueprint
+Lavos Prime: Sistemas (Diagrama);Lavos Prime Systems Blueprint
+Lex Prime: Cano;Lex Prime Barrel
+Lex Prime (Diagrama);Lex Prime Blueprint
+Lex Prime: Receptor;Lex Prime Receiver
+Limbo Prime (Diagrama);Limbo Prime Blueprint
+Limbo Prime: Chassi (Diagrama);Limbo Prime Chassis Blueprint
+Limbo Prime: Neurovisor (Diagrama);Limbo Prime Neuroptics Blueprint
+Limbo Prime: Sistemas (Diagrama);Limbo Prime Systems Blueprint
+Lohk;Lohk
+Loki Prime (Diagrama);Loki Prime Blueprint
+Loki Prime: Chassi (Diagrama);Loki Prime Chassis Blueprint
+Loki Prime: Neurovisor (Diagrama);Loki Prime Neuroptics Blueprint
+Loki Prime: Sistemas (Diagrama);Loki Prime Systems Blueprint
+Mag Prime (Diagrama);Mag Prime Blueprint
+Mag Prime: Chassi (Diagrama);Mag Prime Chassis Blueprint
+Mag Prime: Neurovisor (Diagrama);Mag Prime Neuroptics Blueprint
+Mag Prime: Sistemas (Diagrama);Mag Prime Systems Blueprint
+Magnus Prime: Cano;Magnus Prime Barrel
+Magnus Prime (Diagrama);Magnus Prime Blueprint
+Magnus Prime: Receptor;Magnus Prime Receiver
+Masseter Prime: Lâmina;Masseter Prime Blade
+Masseter Prime (Diagrama);Masseter Prime Blueprint
+Masseter Prime: Cabo;Masseter Prime Handle
+Mesa Prime (Diagrama);Mesa Prime Blueprint
+Mesa Prime: Chassi (Diagrama);Mesa Prime Chassis Blueprint
+Mesa Prime: Neurovisor (Diagrama);Mesa Prime Neuroptics Blueprint
+Mesa Prime: Sistemas (Diagrama);Mesa Prime Systems Blueprint
+Mirage Prime (Diagrama);Mirage Prime Blueprint
+Mirage Prime: Chassi (Diagrama);Mirage Prime Chassis Blueprint
+Mirage Prime: Neurovisor (Diagrama);Mirage Prime Neuroptics Blueprint
+Mirage Prime: Sistemas (Diagrama);Mirage Prime Systems Blueprint
+Nagantaka Prime: Cano;Nagantaka Prime Barrel
+Nagantaka Prime (Diagrama);Nagantaka Prime Blueprint
+Nagantaka Prime: Receptor;Nagantaka Prime Receiver
+Nagantaka Prime: Coronha;Nagantaka Prime Stock
+Nami Skyla Prime: Lâmina;Nami Skyla Prime Blade
+Nami Skyla Prime (Diagrama);Nami Skyla Prime Blueprint
+Nami Skyla Prime: Cabo;Nami Skyla Prime Handle
+Nautilus Prime (Diagrama);Nautilus Prime Blueprint
+Nautilus Prime: Carapaça;Nautilus Prime Carapace
+Nautilus Prime: Cérebro;Nautilus Prime Cerebrum
+Nautilus Prime: Sistemas;Nautilus Prime Systems
+Nekros Prime (Diagrama);Nekros Prime Blueprint
+Nekros Prime: Chassi (Diagrama);Nekros Prime Chassis Blueprint
+Nekros Prime: Neurovisor (Diagrama);Nekros Prime Neuroptics Blueprint
+Nekros Prime: Sistemas (Diagrama);Nekros Prime Systems Blueprint
+Netra;Netra
+Nezha Prime (Diagrama);Nezha Prime Blueprint
+Nezha Prime: Chassi (Diagrama);Nezha Prime Chassis Blueprint
+Nezha Prime: Neurovisor (Diagrama);Nezha Prime Neuroptics Blueprint
+Nezha Prime: Sistemas (Diagrama);Nezha Prime Systems Blueprint
+Nidus Prime (Diagrama);Nidus Prime Blueprint
+Nidus Prime: Chassi (Diagrama);Nidus Prime Chassis Blueprint
+Nidus Prime: Neurovisor (Diagrama);Nidus Prime Neuroptics Blueprint
+Nidus Prime: Sistemas (Diagrama);Nidus Prime Systems Blueprint
+Nikana Prime: Lâmina;Nikana Prime Blade
+Nikana Prime (Diagrama);Nikana Prime Blueprint
+Nikana Prime: Punho;Nikana Prime Hilt
+Ninkondi Prime (Diagrama);Ninkondi Prime Blueprint
+Ninkondi Prime: Corrente;Ninkondi Prime Chain
+Ninkondi Prime: Cabo;Ninkondi Prime Handle
+Nova Prime (Diagrama);Nova Prime Blueprint
+Nova Prime: Chassi (Diagrama);Nova Prime Chassis Blueprint
+Nova Prime: Neurovisor (Diagrama);Nova Prime Neuroptics Blueprint
+Nova Prime: Sistemas (Diagrama);Nova Prime Systems Blueprint
+Nyx Prime (Diagrama);Nyx Prime Blueprint
+Nyx Prime: Chassi (Diagrama);Nyx Prime Chassis Blueprint
+Nyx Prime: Neurovisor (Diagrama);Nyx Prime Neuroptics Blueprint
+Nyx Prime: Sistemas (Diagrama);Nyx Prime Systems Blueprint
+Oberon Prime (Diagrama);Oberon Prime Blueprint
+Oberon Prime: Chassi (Diagrama);Oberon Prime Chassis Blueprint
+Oberon Prime: Neurovisor (Diagrama);Oberon Prime Neuroptics Blueprint
+Oberon Prime: Sistemas (Diagrama);Oberon Prime Systems Blueprint
+Octavia Prime (Diagrama);Octavia Prime Blueprint
+Octavia Prime: Chassi (Diagrama);Octavia Prime Chassis Blueprint
+Octavia Prime: Neurovisor (Diagrama);Octavia Prime Neuroptics Blueprint
+Octavia Prime: Sistemas (Diagrama);Octavia Prime Systems Blueprint
+Odonata Prime (Diagrama);Odonata Prime Blueprint
+Odonata Prime: Arreios (Diagrama);Odonata Prime Harness Blueprint
+Odonata Prime: Sistemas (Diagrama);Odonata Prime Systems Blueprint
+Odonata Prime: Asas (Diagrama);Odonata Prime Wings Blueprint
+Okina Prime: Lâmina;Okina Prime Blade
+Okina Prime (Diagrama);Okina Prime Blueprint
+Okina Prime: Cabo;Okina Prime Handle
+Orthos Prime: Lâmina;Orthos Prime Blade
+Orthos Prime (Diagrama);Orthos Prime Blueprint
+Orthos Prime: Cabo;Orthos Prime Handle
+Pandero Prime: Cano;Pandero Prime Barrel
+Pandero Prime (Diagrama);Pandero Prime Blueprint
+Pandero Prime: Receptor;Pandero Prime Receiver
+Pangolin Prime: Lâmina;Pangolin Prime Blade
+Pangolin Prime (Diagrama);Pangolin Prime Blueprint
+Pangolin Prime: Cabo;Pangolin Prime Handle
+Panthera Prime: Cano;Panthera Prime Barrel
+Panthera Prime (Diagrama);Panthera Prime Blueprint
+Panthera Prime: Receptor;Panthera Prime Receiver
+Panthera Prime: Coronha;Panthera Prime Stock
+Paris Prime (Diagrama);Paris Prime Blueprint
+Paris Prime: Empunhadura;Paris Prime Grip
+Paris Prime: Membro Inferior;Paris Prime Lower Limb
+Paris Prime: Cordão;Paris Prime String
+Paris Prime: Membro Superior;Paris Prime Upper Limb
+Perigale Prime: Cano;Perigale Prime Barrel
+Perigale Prime (Diagrama);Perigale Prime Blueprint
+Perigale Prime: Receptor;Perigale Prime Receiver
+Perigale Prime: Coronha;Perigale Prime Stock
+Phantasma Prime: Cano;Phantasma Prime Barrel
+Phantasma Prime (Diagrama);Phantasma Prime Blueprint
+Phantasma Prime: Receptor;Phantasma Prime Receiver
+Phantasma Prime: Coronha;Phantasma Prime Stock
+Protea Prime (Diagrama);Protea Prime Blueprint
+Protea Prime: Chassi (Diagrama);Protea Prime Chassis Blueprint
+Protea Prime: Neurovisor (Diagrama);Protea Prime Neuroptics Blueprint
+Protea Prime: Sistemas (Diagrama);Protea Prime Systems Blueprint
+Pyrana Prime: Cano;Pyrana Prime Barrel
+Pyrana Prime (Diagrama);Pyrana Prime Blueprint
+Pyrana Prime: Receptor;Pyrana Prime Receiver
+Quassus Prime: Lâmina;Quassus Prime Blade
+Quassus Prime (Diagrama);Quassus Prime Blueprint
+Quassus Prime: Cabo;Quassus Prime Handle
+Ceifadora Prime: Lâmina;Reaper Prime Blade
+Ceifadora Prime (Diagrama);Reaper Prime Blueprint
+Ceifadora Prime: Cabo;Reaper Prime Handle
+Redeemer Prime: Lâmina;Redeemer Prime Blade
+Redeemer Prime (Diagrama);Redeemer Prime Blueprint
+Redeemer Prime: Cabo;Redeemer Prime Handle
+Revenant Prime (Diagrama);Revenant Prime Blueprint
+Revenant Prime: Chassi (Diagrama);Revenant Prime Chassis Blueprint
+Revenant Prime: Neurovisor (Diagrama);Revenant Prime Neuroptics Blueprint
+Revenant Prime: Sistemas (Diagrama);Revenant Prime Systems Blueprint
+Rhino Prime (Diagrama);Rhino Prime Blueprint
+Rhino Prime: Chassi (Diagrama);Rhino Prime Chassis Blueprint
+Rhino Prime: Neurovisor (Diagrama);Rhino Prime Neuroptics Blueprint
+Rhino Prime: Sistemas (Diagrama);Rhino Prime Systems Blueprint
+Ris;Ris
+Rubico Prime: Cano;Rubico Prime Barrel
+Rubico Prime (Diagrama);Rubico Prime Blueprint
+Rubico Prime: Receptor;Rubico Prime Receiver
+Rubico Prime: Coronha;Rubico Prime Stock
+Sarofang Prime: Lâmina;Sarofang Prime Blade
+Sarofang Prime (Diagrama);Sarofang Prime Blueprint
+Sarofang Prime: Cabo;Sarofang Prime Handle
+Saryn Prime (Diagrama);Saryn Prime Blueprint
+Saryn Prime: Chassi (Diagrama);Saryn Prime Chassis Blueprint
+Saryn Prime: Neurovisor (Diagrama);Saryn Prime Neuroptics Blueprint
+Saryn Prime: Sistemas (Diagrama);Saryn Prime Systems Blueprint
+Scindo Prime: Lâmina;Scindo Prime Blade
+Scindo Prime (Diagrama);Scindo Prime Blueprint
+Scindo Prime: Cabo;Scindo Prime Handle
+Scourge Prime: Cano;Scourge Prime Barrel
+Scourge Prime: Lâmina;Scourge Prime Blade
+Scourge Prime (Diagrama);Scourge Prime Blueprint
+Scourge Prime: Cabo;Scourge Prime Handle
+Sevagoth Prime (Diagrama);Sevagoth Prime Blueprint
+Sevagoth Prime: Chassi (Diagrama);Sevagoth Prime Chassis Blueprint
+Sevagoth Prime: Neurovisor (Diagrama);Sevagoth Prime Neuroptics Blueprint
+Sevagoth Prime: Sistemas (Diagrama);Sevagoth Prime Systems Blueprint
+Shade Prime (Diagrama);Shade Prime Blueprint
+Shade Prime: Carapaça;Shade Prime Carapace
+Shade Prime: Cérebro;Shade Prime Cerebrum
+Shade Prime: Sistemas;Shade Prime Systems
+Sicarus Prime: Cano;Sicarus Prime Barrel
+Sicarus Prime (Diagrama);Sicarus Prime Blueprint
+Sicarus Prime: Receptor;Sicarus Prime Receiver
+Silva & Aegis Prime: Lâmina;Silva & Aegis Prime Blade
+Silva & Aegis Prime (Diagrama);Silva & Aegis Prime Blueprint
+Silva & Aegis Prime: Guarda;Silva & Aegis Prime Guard
+Silva & Aegis Prime: Punho;Silva & Aegis Prime Hilt
+Soma Prime: Cano;Soma Prime Barrel
+Soma Prime (Diagrama);Soma Prime Blueprint
+Soma Prime: Receptor;Soma Prime Receiver
+Soma Prime: Coronha;Soma Prime Stock
+Spira Prime: Lâmina;Spira Prime Blade
+Spira Prime (Diagrama);Spira Prime Blueprint
+Spira Prime: Cartucheira;Spira Prime Pouch
+Steflos Prime: Cano;Steflos Prime Barrel
+Steflos Prime (Diagrama);Steflos Prime Blueprint
+Steflos Prime: Receptor;Steflos Prime Receiver
+Steflos Prime: Coronha;Steflos Prime Stock
+Stradavar Prime: Cano;Stradavar Prime Barrel
+Stradavar Prime (Diagrama);Stradavar Prime Blueprint
+Stradavar Prime: Receptor;Stradavar Prime Receiver
+Stradavar Prime: Coronha;Stradavar Prime Stock
+Strun Prime: Cano;Strun Prime Barrel
+Strun Prime (Diagrama);Strun Prime Blueprint
+Strun Prime: Receptor;Strun Prime Receiver
+Strun Prime: Coronha;Strun Prime Stock
+Styanax Prime (Diagrama);Styanax Prime Blueprint
+Styanax Prime: Chassi (Diagrama);Styanax Prime Chassis Blueprint
+Styanax Prime: Neurovisor (Diagrama);Styanax Prime Neuroptics Blueprint
+Styanax Prime: Sistemas (Diagrama);Styanax Prime Systems Blueprint
+Sybaris Prime: Cano;Sybaris Prime Barrel
+Sybaris Prime (Diagrama);Sybaris Prime Blueprint
+Sybaris Prime: Receptor;Sybaris Prime Receiver
+Sybaris Prime: Coronha;Sybaris Prime Stock
+Tatsu Prime: Lâmina;Tatsu Prime Blade
+Tatsu Prime (Diagrama);Tatsu Prime Blueprint
+Tatsu Prime: Cabo;Tatsu Prime Handle
+Tekko Prime: Lâminas;Tekko Prime Blade
+Tekko Prime (Diagrama);Tekko Prime Blueprint
+Tekko Prime: Manopla;Tekko Prime Gauntlet
+Tenora Prime: Cano;Tenora Prime Barrel
+Tenora Prime (Diagrama);Tenora Prime Blueprint
+Tenora Prime: Receptor;Tenora Prime Receiver
+Tenora Prime: Coronha;Tenora Prime Stock
+Tiberon Prime: Cano;Tiberon Prime Barrel
+Tiberon Prime (Diagrama);Tiberon Prime Blueprint
+Tiberon Prime: Receptor;Tiberon Prime Receiver
+Tiberon Prime: Coronha;Tiberon Prime Stock
+Tigris Prime: Cano;Tigris Prime Barrel
+Tigris Prime (Diagrama);Tigris Prime Blueprint
+Tigris Prime: Receptor;Tigris Prime Receiver
+Tigris Prime: Coronha;Tigris Prime Stock
+Tipedo Prime (Diagrama);Tipedo Prime Blueprint
+Tipedo Prime: Cabo;Tipedo Prime Handle
+Tipedo Prime: Ornamento;Tipedo Prime Ornament
+Titania Prime (Diagrama);Titania Prime Blueprint
+Titania Prime: Chassi (Diagrama);Titania Prime Chassis Blueprint
+Titania Prime: Neurovisor (Diagrama);Titania Prime Neuroptics Blueprint
+Titania Prime: Sistemas (Diagrama);Titania Prime Systems Blueprint
+Trinity Prime (Diagrama);Trinity Prime Blueprint
+Trinity Prime: Chassi (Diagrama);Trinity Prime Chassis Blueprint
+Trinity Prime: Neurovisor (Diagrama);Trinity Prime Neuroptics Blueprint
+Trinity Prime: Sistemas (Diagrama);Trinity Prime Systems Blueprint
+Trumna Prime: Cano;Trumna Prime Barrel
+Trumna Prime (Diagrama);Trumna Prime Blueprint
+Trumna Prime: Receptor;Trumna Prime Receiver
+Trumna Prime: Coronha;Trumna Prime Stock
+Vadarya Prime: Cano;Vadarya Prime Barrel
+Vadarya Prime (Diagrama);Vadarya Prime Blueprint
+Vadarya Prime: Receptor;Vadarya Prime Receiver
+Vadarya Prime: Coronha;Vadarya Prime Stock
+Valkyr Prime (Diagrama);Valkyr Prime Blueprint
+Valkyr Prime: Chassi (Diagrama);Valkyr Prime Chassis Blueprint
+Valkyr Prime: Neurovisor (Diagrama);Valkyr Prime Neuroptics Blueprint
+Valkyr Prime: Sistemas (Diagrama);Valkyr Prime Systems Blueprint
+Vasto Prime: Cano;Vasto Prime Barrel
+Vasto Prime (Diagrama);Vasto Prime Blueprint
+Vasto Prime: Receptor;Vasto Prime Receiver
+Vauban Prime (Diagrama);Vauban Prime Blueprint
+Vauban Prime: Chassi (Diagrama);Vauban Prime Chassis Blueprint
+Vauban Prime: Neurovisor (Diagrama);Vauban Prime Neuroptics Blueprint
+Vauban Prime: Sistemas (Diagrama);Vauban Prime Systems Blueprint
+Vectis Prime: Cano;Vectis Prime Barrel
+Vectis Prime (Diagrama);Vectis Prime Blueprint
+Vectis Prime: Receptor;Vectis Prime Receiver
+Vectis Prime: Coronha;Vectis Prime Stock
+Velox Prime: Cano;Velox Prime Barrel
+Velox Prime (Diagrama);Velox Prime Blueprint
+Velox Prime: Receptor;Velox Prime Receiver
+Venato Prime: Lâmina;Venato Prime Blade
+Venato Prime (Diagrama);Venato Prime Blueprint
+Venato Prime: Cabo;Venato Prime Handle
+Venka Prime: Lâminas;Venka Prime Blades
+Venka Prime (Diagrama);Venka Prime Blueprint
+Venka Prime: Manopla;Venka Prime Gauntlet
+Volnus Prime (Diagrama);Volnus Prime Blueprint
+Volnus Prime: Cabo;Volnus Prime Handle
+Volnus Prime: Extremidade;Volnus Prime Head
+Volt Prime (Diagrama);Volt Prime Blueprint
+Volt Prime: Chassi (Diagrama);Volt Prime Chassis Blueprint
+Volt Prime: Neurovisor (Diagrama);Volt Prime Neuroptics Blueprint
+Volt Prime: Sistemas (Diagrama);Volt Prime Systems Blueprint
+Vome;Vome
+Voruna Prime (Diagrama);Voruna Prime Blueprint
+Voruna Prime: Chassi (Diagrama);Voruna Prime Chassis Blueprint
+Voruna Prime: Neurovisor (Diagrama);Voruna Prime Neuroptics Blueprint
+Voruna Prime: Sistemas (Diagrama);Voruna Prime Systems Blueprint
+Wisp Prime (Diagrama);Wisp Prime Blueprint
+Wisp Prime: Chassi (Diagrama);Wisp Prime Chassis Blueprint
+Wisp Prime: Neurovisor (Diagrama);Wisp Prime Neuroptics Blueprint
+Wisp Prime: Sistemas (Diagrama);Wisp Prime Systems Blueprint
+Wukong Prime (Diagrama);Wukong Prime Blueprint
+Wukong Prime: Chassi (Diagrama);Wukong Prime Chassis Blueprint
+Wukong Prime: Neurovisor (Diagrama);Wukong Prime Neuroptics Blueprint
+Wukong Prime: Sistemas (Diagrama);Wukong Prime Systems Blueprint
+Wyrm Prime (Diagrama);Wyrm Prime Blueprint
+Wyrm Prime: Carapaça;Wyrm Prime Carapace
+Wyrm Prime: Cérebro;Wyrm Prime Cerebrum
+Wyrm Prime: Sistemas;Wyrm Prime Systems
+Xaku Prime (Diagrama);Xaku Prime Blueprint
+Xaku Prime: Chassi (Diagrama);Xaku Prime Chassis Blueprint
+Xaku Prime: Neurovisor (Diagrama);Xaku Prime Neuroptics Blueprint
+Xaku Prime: Sistemas (Diagrama);Xaku Prime Systems Blueprint
+Xata;Xata
+Yareli Prime (Diagrama);Yareli Prime Blueprint
+Yareli Prime: Chassi (Diagrama);Yareli Prime Chassis Blueprint
+Yareli Prime: Neurovisor (Diagrama);Yareli Prime Neuroptics Blueprint
+Yareli Prime: Sistemas (Diagrama);Yareli Prime Systems Blueprint
+Zakti Prime: Cano;Zakti Prime Barrel
+Zakti Prime (Diagrama);Zakti Prime Blueprint
+Zakti Prime: Receptor;Zakti Prime Receiver
+Zephyr Prime (Diagrama);Zephyr Prime Blueprint
+Zephyr Prime: Chassi (Diagrama);Zephyr Prime Chassis Blueprint
+Zephyr Prime: Neurovisor (Diagrama);Zephyr Prime Neuroptics Blueprint
+Zephyr Prime: Sistemas (Diagrama);Zephyr Prime Systems Blueprint
+Zhuge Prime: Cano;Zhuge Prime Barrel
+Zhuge Prime (Diagrama);Zhuge Prime Blueprint
+Zhuge Prime: Empunhadura;Zhuge Prime Grip
+Zhuge Prime: Receptor;Zhuge Prime Receiver
+Zhuge Prime: Cordão;Zhuge Prime String
+Zylok Prime: Cano;Zylok Prime Barrel
+Zylok Prime (Diagrama);Zylok Prime Blueprint
+Zylok Prime: Receptor;Zylok Prime Receiver
