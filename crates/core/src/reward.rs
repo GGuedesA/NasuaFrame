@@ -1,23 +1,18 @@
+use std::collections::BTreeMap;
+
 use crate::model::{Item, Order, OrderType};
 
-pub const MIN_SCORE: f32 = 0.74;
+pub const MIN_SCORE: f32 = 0.8;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Word {
     pub text: String,
     pub line: usize,
     pub x: f32,
+    pub y: f32,
     pub width: f32,
     pub height: f32,
 }
-
-pub const UNTRADABLE: &[&str] = &[
-    "Forma Blueprint",
-    "2X Forma Blueprint",
-    "Exilus Weapon Adapter Blueprint",
-    "1200X Kuva",
-    "Riven Sliver",
-];
 
 const NO_DUCATS: &[&str] = &[
     "Ayatan Amber Star",
@@ -34,19 +29,6 @@ const NO_DUCATS: &[&str] = &[
 pub fn is_relic_reward(item: &Item) -> bool {
     (item.ducats.is_some() && !item.name_en.ends_with(" Set"))
         || NO_DUCATS.contains(&item.name_en.as_str())
-}
-
-pub fn untradable() -> impl Iterator<Item = Item> {
-    UNTRADABLE.iter().map(|name| Item {
-        id: String::new(),
-        slug: String::new(),
-        name: name.to_string(),
-        name_en: name.to_string(),
-        max_rank: None,
-        subtypes: Vec::new(),
-        ducats: None,
-        game_ref: String::new(),
-    })
 }
 
 #[derive(Debug, PartialEq)]
@@ -79,64 +61,36 @@ pub fn lowest_sell(orders: &[Order]) -> Option<u32> {
         .min()
 }
 
-pub fn cards(words: &[Word]) -> Vec<String> {
-    let mut sorted: Vec<&Word> = words.iter().collect();
-    sorted.sort_by(|a, b| a.line.cmp(&b.line).then(a.x.total_cmp(&b.x)));
+/// cards are centered, so their edges sit on whole or half card widths from the image center,
+/// each card comes with its center in card widths from the image center
+pub fn cards(words: &[Word], image_width: f32, card_width: f32) -> Vec<(f32, String)> {
+    let pos = |x: f32| (x - image_width / 2.0) / card_width;
+    let splits = |shift: f32| {
+        words
+            .iter()
+            .filter(|w| (pos(w.x) + shift).floor() != (pos(w.x + w.width) + shift).floor())
+            .count()
+    };
+    let shift = if splits(0.5) < splits(0.0) { 0.5 } else { 0.0 };
 
-    let mut segments: Vec<Segment> = Vec::new();
-    for word in sorted {
-        match segments.last_mut() {
-            Some(seg) if seg.line == word.line && word.x <= seg.right + word.height * 0.8 => {
-                seg.right = seg.right.max(word.x + word.width);
-                seg.height = seg.height.max(word.height);
-                seg.words.push(word);
-            }
-            _ => segments.push(Segment {
-                line: word.line,
-                left: word.x,
-                right: word.x + word.width,
-                height: word.height,
-                words: vec![word],
-            }),
-        }
+    let mut groups: BTreeMap<i32, Vec<&Word>> = BTreeMap::new();
+    for word in words {
+        let card = (pos(word.x + word.width / 2.0) + shift).floor() as i32;
+        groups.entry(card).or_default().push(word);
     }
-
-    segments.sort_by(|a, b| a.center().total_cmp(&b.center()));
-    let mut groups: Vec<Vec<Segment>> = Vec::new();
-    for seg in segments {
-        match groups.last_mut() {
-            Some(group) if (seg.center() - group[0].center()).abs() < seg.height * 3.0 => {
-                group.push(seg)
-            }
-            _ => groups.push(vec![seg]),
-        }
-    }
-
     groups
         .into_iter()
-        .map(|mut group| {
-            group.sort_by_key(|seg| seg.line);
-            group
+        .map(|(card, mut group)| {
+            group.sort_by(|a, b| a.line.cmp(&b.line).then(a.x.total_cmp(&b.x)));
+            let text = group
                 .iter()
-                .flat_map(|seg| seg.words.iter().map(|w| w.text.as_str()))
+                .map(|w| w.text.as_str())
                 .collect::<Vec<_>>()
-                .join(" ")
+                .join(" ");
+            (card as f32 + 0.5 - shift, text)
         })
+        .filter(|(_, text)| text.chars().filter(|c| c.is_alphanumeric()).count() >= 3)
         .collect()
-}
-
-struct Segment<'a> {
-    line: usize,
-    left: f32,
-    right: f32,
-    height: f32,
-    words: Vec<&'a Word>,
-}
-
-impl Segment<'_> {
-    fn center(&self) -> f32 {
-        (self.left + self.right) / 2.0
-    }
 }
 
 pub fn best_match<'a>(text: &str, items: &'a [Item]) -> Option<(&'a Item, f32)> {
@@ -244,6 +198,7 @@ mod tests {
             text: text.to_string(),
             line,
             x,
+            y: 0.0,
             width: text.len() as f32 * 10.0,
             height: 20.0,
         }
@@ -293,21 +248,52 @@ mod tests {
             line("Ash Prime", 0, 150.0),
             line("Systems Blueprint", 1, 152.0),
             line("Forma Blueprint", 0, 450.0),
+            vec![word("i", 0, 1000.0)],
         ]
         .concat();
         assert_eq!(
-            cards(&words),
-            ["Ash Prime Systems Blueprint", "Forma Blueprint"]
+            cards(&words, 1200.0, 300.0),
+            [
+                (-1.5, "Ash Prime Systems Blueprint".to_string()),
+                (-0.5, "Forma Blueprint".to_string())
+            ]
         );
     }
 
     #[test]
     fn cards_split_names_that_share_an_ocr_line() {
-        let mut words = line("Stradavar Prime Barrel", 0, 760.0);
-        words.extend(line("Lex Prime Blueprint", 0, 990.0));
+        let words = [
+            line("Stradavar Prime Barrel", 0, 300.0),
+            line("Lex Prime Blueprint", 0, 600.0),
+            line("Forma Blueprint", 0, 900.0),
+        ]
+        .concat();
         assert_eq!(
-            cards(&words),
-            ["Stradavar Prime Barrel", "Lex Prime Blueprint"]
+            cards(&words, 1200.0, 300.0),
+            [
+                (-1.0, "Stradavar Prime Barrel".to_string()),
+                (0.0, "Lex Prime Blueprint".to_string()),
+                (1.0, "Forma Blueprint".to_string())
+            ]
+        );
+    }
+
+    #[test]
+    fn cards_keep_words_the_item_art_split_off() {
+        let words = [
+            vec![word("Zoren", 0, 40.0)],
+            line("Duplas Prime:", 1, 170.0),
+            line("Cabo", 2, 150.0),
+            vec![word("Sevago", 0, 330.0), word("Prime:", 0, 450.0)],
+            line("Sistemas (Diagrama)", 1, 450.0),
+        ]
+        .concat();
+        assert_eq!(
+            cards(&words, 1200.0, 300.0),
+            [
+                (-1.5, "Zoren Duplas Prime: Cabo".to_string()),
+                (-0.5, "Sevago Prime: Sistemas (Diagrama)".to_string())
+            ]
         );
     }
 

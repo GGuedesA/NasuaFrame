@@ -92,6 +92,12 @@
   "settings.closeQuits": "Fecha o app",
   "settings.refresh": "Verificar as melhores ofertas a cada",
   "settings.minutes": "{count} min",
+  "settings.relicRewards": "Mostrar preços dos prêmios de relíquia sobre o jogo (Windows)",
+
+  "rewards.untradable": "Não negociável ou não lido",
+  "rewards.noSellers": "Nenhum vendedor online",
+  "rewards.platinum": "{count}p",
+  "rewards.ducats": "{count} ducats",
 
   "save": "Salvar",
   "cancel": "Cancelar",

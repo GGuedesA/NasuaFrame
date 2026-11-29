@@ -1,8 +1,12 @@
-use image::{GrayImage, RgbaImage, imageops};
+use std::collections::HashMap;
 
+use image::{GrayImage, Luma, RgbaImage, imageops};
+use nasua_core::reward::Word;
+
+const SCALE: u32 = 2;
 const NAMES_TOP: f32 = 0.37;
 const NAMES_BOTTOM: f32 = 0.44;
-const CARD_WIDTH: f32 = 0.2235;
+pub const CARD_WIDTH: f32 = 0.2235;
 
 pub fn names_strip(img: &RgbaImage) -> RgbaImage {
     let (w, h) = (img.width() as f32, img.height() as f32);
@@ -17,12 +21,69 @@ pub fn names_strip(img: &RgbaImage) -> RgbaImage {
 pub fn prepare(img: &RgbaImage) -> GrayImage {
     let mut gray = imageops::grayscale(img);
     imageops::invert(&mut gray);
+    upscale(&gray)
+}
+
+pub fn text_color(img: &RgbaImage, words: &[Word]) -> Option<[f32; 3]> {
+    let scale = SCALE as f32;
+    let mut bins: HashMap<[u8; 3], (u32, [f32; 3])> = HashMap::new();
+    for word in words {
+        let xs = (word.x / scale) as u32..(((word.x + word.width) / scale) as u32).min(img.width());
+        let ys =
+            (word.y / scale) as u32..(((word.y + word.height) / scale) as u32).min(img.height());
+        for y in ys {
+            for x in xs.clone() {
+                let [r, g, b, _] = img.get_pixel(x, y).0;
+                let rgb = [r, g, b].map(f32::from);
+                if 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 90.0 {
+                    continue;
+                }
+                let bin = bins.entry([r >> 4, g >> 4, b >> 4]).or_default();
+                bin.0 += 1;
+                for (sum, value) in bin.1.iter_mut().zip(rgb) {
+                    *sum += value;
+                }
+            }
+        }
+    }
+    bins.into_values()
+        .max_by_key(|(count, _)| *count)
+        .map(|(count, sum)| sum.map(|v| v / count as f32))
+}
+
+pub fn by_color(img: &RgbaImage, color: [f32; 3]) -> GrayImage {
+    let gray = GrayImage::from_fn(img.width(), img.height(), |x, y| {
+        let pixel = img.get_pixel(x, y).0;
+        let distance = (0..3)
+            .map(|i| (f32::from(pixel[i]) - color[i]).powi(2))
+            .sum::<f32>()
+            .sqrt();
+        Luma([(2.0 * distance).min(255.0) as u8])
+    });
+    upscale(&gray)
+}
+
+fn upscale(img: &GrayImage) -> GrayImage {
     imageops::resize(
-        &gray,
-        gray.width() * 2,
-        gray.height() * 2,
+        img,
+        img.width() * SCALE,
+        img.height() * SCALE,
         imageops::FilterType::Triangle,
     )
+}
+
+#[cfg(windows)]
+pub fn read_names(
+    strip: &RgbaImage,
+    language: Option<&str>,
+) -> windows::core::Result<(Vec<Word>, GrayImage)> {
+    let gray = prepare(strip);
+    let words = ocr::read(&gray, language)?;
+    let Some(color) = text_color(strip, &words) else {
+        return Ok((words, gray));
+    };
+    let colored = by_color(strip, color);
+    Ok((ocr::read(&colored, language)?, colored))
 }
 
 #[cfg(windows)]
@@ -84,6 +145,7 @@ pub mod ocr {
                     text: word.Text()?.to_string(),
                     line,
                     x: rect.X,
+                    y: rect.Y,
                     width: rect.Width,
                     height: rect.Height,
                 });
@@ -122,5 +184,35 @@ mod tests {
         assert_eq!(out.dimensions(), (8, 8));
         assert!(out.get_pixel(0, 0).0[0] < 30);
         assert!(out.get_pixel(7, 7).0[0] > 230);
+    }
+
+    #[test]
+    fn text_color_is_the_most_common_bright_color_in_the_words() {
+        let img = RgbaImage::from_fn(10, 4, |x, _| match x {
+            0..6 => Rgba([100, 170, 250, 255]),
+            6..8 => Rgba([240, 190, 60, 255]),
+            _ => Rgba([10, 10, 10, 255]),
+        });
+        let word = Word {
+            text: "x".into(),
+            line: 0,
+            x: 0.0,
+            y: 0.0,
+            width: 20.0,
+            height: 8.0,
+        };
+        assert_eq!(text_color(&img, &[word]), Some([100.0, 170.0, 250.0]));
+        assert_eq!(text_color(&img, &[]), None);
+    }
+
+    #[test]
+    fn by_color_keeps_only_the_text_color() {
+        let img = RgbaImage::from_fn(2, 1, |x, _| match x {
+            0 => Rgba([100, 170, 250, 255]),
+            _ => Rgba([240, 190, 60, 255]),
+        });
+        let out = by_color(&img, [100.0, 170.0, 250.0]);
+        assert_eq!(out.get_pixel(0, 0).0[0], 0);
+        assert_eq!(out.get_pixel(3, 1).0[0], 255);
     }
 }

@@ -71,6 +71,13 @@
         <output for="refresh">{t("settings.minutes", { count: settings.refreshMinutes })}</output>
       </div>
     </div>
+
+    <div class="field">
+      <label>
+        <input type="checkbox" bind:checked={settings.relicRewards} />
+        {t("settings.relicRewards")}
+      </label>
+    </div>
   {/if}
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
