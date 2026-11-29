@@ -1,5 +1,7 @@
 pub mod catalog;
 pub mod commands;
+pub mod relic;
+pub mod scan;
 pub mod storage;
 pub mod text;
 pub mod tray;
@@ -31,7 +33,10 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             let conn = storage::open(&dir.join("nasuaframe.db"))?;
             let saved = storage::filters::list(&conn)?;
+            let relic_rewards = storage::settings::load(&conn).is_ok_and(|s| s.relic_rewards);
             app.manage(Mutex::new(conn));
+            app.manage(relic::RelicWatch::default());
+            relic::set(app.handle(), relic_rewards);
             let watcher = watcher::Watcher::new(app.handle().clone());
             watcher.reload(saved);
             app.manage(watcher);

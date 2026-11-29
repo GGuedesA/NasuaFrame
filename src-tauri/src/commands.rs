@@ -9,6 +9,7 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::catalog;
+use crate::relic;
 use crate::storage::filters::{
     self, StoredFilter, intent_text, parse_intent, parse_platform, parse_status, platform_text,
     status_text,
@@ -241,6 +242,7 @@ pub fn save_settings(app: AppHandle, db: State<Db>, settings: Settings) -> Resul
         ));
     }
     settings::save(&db.lock().unwrap(), &settings).map_err(|e| e.to_string())?;
+    relic::set(&app, settings.relic_rewards);
     if let Err(e) = tray::update_menu(&app) {
         log::warn!("tray menu not updated: {e}");
     }

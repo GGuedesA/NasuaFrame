@@ -21,6 +21,7 @@ pub struct Settings {
     pub close_to_tray: bool,
     /// how often the best orders lists are checked against the market
     pub refresh_minutes: u8,
+    pub relic_rewards: bool,
 }
 
 impl Default for Settings {
@@ -29,6 +30,7 @@ impl Default for Settings {
             language: "en".into(),
             close_to_tray: true,
             refresh_minutes: 2,
+            relic_rewards: false,
         }
     }
 }
@@ -72,6 +74,7 @@ mod tests {
             language: "pt".into(),
             close_to_tray: false,
             refresh_minutes: 5,
+            relic_rewards: true,
         };
         save(&conn, &settings).unwrap();
         save(&conn, &settings).unwrap();
@@ -90,5 +93,6 @@ mod tests {
         assert_eq!(loaded.language, "pt");
         assert!(loaded.close_to_tray);
         assert_eq!(loaded.refresh_minutes, 2);
+        assert!(!loaded.relic_rewards);
     }
 }

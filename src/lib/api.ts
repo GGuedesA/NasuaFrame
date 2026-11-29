@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-// mirrors of the rust structs in src-tauri/src/commands.rs and watcher.rs
+// mirrors of the rust structs in src-tauri/src/commands.rs, watcher.rs and relic.rs
 
 export type Intent = "buy" | "sell";
 export type Platform = "pc" | "ps4" | "xbox" | "switch" | "mobile";
@@ -47,7 +47,21 @@ export type BestOrder = {
 /** orders null means the list is gone, the filter is off or reloading */
 export type BestOrders = { filterId: number; orders: BestOrder[] | null };
 
-export type Settings = { language: string; closeToTray: boolean; refreshMinutes: number };
+export type Settings = {
+  language: string;
+  closeToTray: boolean;
+  refreshMinutes: number;
+  relicRewards: boolean;
+};
+
+export type RewardCard = {
+  slot: number;
+  name: string;
+  found: boolean;
+  ducats: number | null;
+  platinum: number | null;
+  pricing: boolean;
+};
 
 export const listFilters = () => invoke<FilterView[]>("list_filters");
 export const addFilter = (filter: FilterFields) => invoke<number>("add_filter", { filter });
@@ -67,3 +81,6 @@ export type FeedStatus = { feed: string; problem: string | null };
 
 export const onFeedStatus = (handler: (status: FeedStatus) => void): Promise<UnlistenFn> =>
   listen<FeedStatus>("feed-status", (event) => handler(event.payload));
+
+export const onRelicRewards = (handler: (cards: RewardCard[]) => void): Promise<UnlistenFn> =>
+  listen<RewardCard[]>("relic-rewards", (event) => handler(event.payload));

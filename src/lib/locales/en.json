@@ -92,6 +92,12 @@
   "settings.closeQuits": "Quits the app",
   "settings.refresh": "Re-check the best orders every",
   "settings.minutes": "{count} min",
+  "settings.relicRewards": "Show relic reward prices over the game (Windows)",
+
+  "rewards.untradable": "Untradable or not read",
+  "rewards.noSellers": "No sellers online",
+  "rewards.platinum": "{count}p",
+  "rewards.ducats": "{count} ducats",
 
   "save": "Save",
   "cancel": "Cancel",
