@@ -1,6 +1,7 @@
 //! WebSocket client for the warframe.market new-orders stream
 
 use std::fmt;
+use std::io::ErrorKind;
 use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
@@ -16,6 +17,7 @@ use crate::events::parse_new_order;
 const WS_URL: &str = "wss://ws.warframe.market/socket";
 const SUBSCRIBE_ROUTE: &str = "@wfm|cmd/subscribe/newOrders";
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
+const SILENCE_LIMIT: Duration = Duration::from_secs(300);
 
 #[derive(Debug)]
 pub enum Error {
@@ -99,8 +101,12 @@ impl OrderStream {
     /// next new order, None once the server closes the connection
     pub async fn next_order(&mut self) -> Option<Result<Order, Error>> {
         loop {
+            let Ok(next) = tokio::time::timeout(SILENCE_LIMIT, self.ws.next()).await else {
+                let silent = std::io::Error::new(ErrorKind::TimedOut, "no message for 5 min");
+                return Some(Err(Error::Socket(tungstenite::Error::Io(silent))));
+            };
             // tungstenite answers pings by itself
-            let text = match self.ws.next().await? {
+            let text = match next? {
                 Ok(Message::Text(text)) => text,
                 Ok(Message::Close(_)) => return None,
                 Ok(_) => continue,
@@ -139,8 +145,7 @@ mod tests {
     const BAD_ORDER: &str =
         r#"{"route":"@wfm|event/subscriptions/newOrder","payload":{"type":"sell"}}"#;
 
-    /// local fake server, sends `replies` after the subscribe and then closes
-    async fn fake_server(replies: Vec<&'static str>) -> (String, JoinHandle<String>) {
+    async fn fake_server(replies: Vec<&'static str>, close: bool) -> (String, JoinHandle<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("ws://{}", listener.local_addr().unwrap());
         let server = tokio::spawn(async move {
@@ -161,6 +166,9 @@ mod tests {
             for reply in replies {
                 ws.send(Message::text(reply)).await.unwrap();
             }
+            if !close {
+                std::future::pending::<()>().await;
+            }
             ws.close(None).await.unwrap();
             subscribe.to_string()
         });
@@ -169,7 +177,7 @@ mod tests {
 
     #[tokio::test]
     async fn subscribes_then_yields_orders_and_skips_the_rest() {
-        let (url, server) = fake_server(vec![REPORT, OK, REPORT, BAD_ORDER, ORDER]).await;
+        let (url, server) = fake_server(vec![REPORT, OK, REPORT, BAD_ORDER, ORDER], true).await;
         let mut stream = connect_to(&url, Platform::Pc, true).await.unwrap();
 
         assert!(matches!(
@@ -189,15 +197,26 @@ mod tests {
     #[tokio::test]
     async fn refused_subscription_is_an_error() {
         let refused = r#"{"route":"@wfm|cmd/subscribe/newOrders:error","payload":"nope"}"#;
-        let (url, _server) = fake_server(vec![refused]).await;
+        let (url, _server) = fake_server(vec![refused], true).await;
         let result = connect_to(&url, Platform::Pc, true).await;
         assert!(matches!(result, Err(Error::Subscribe(_))));
     }
 
     #[tokio::test]
     async fn closing_before_the_reply_is_an_error() {
-        let (url, _server) = fake_server(vec![REPORT]).await;
+        let (url, _server) = fake_server(vec![REPORT], true).await;
         let result = connect_to(&url, Platform::Pc, true).await;
         assert!(matches!(result, Err(Error::Socket(_))));
+    }
+
+    #[tokio::test]
+    async fn a_silent_connection_is_an_error() {
+        let (url, _server) = fake_server(vec![OK], false).await;
+        let mut stream = connect_to(&url, Platform::Pc, true).await.unwrap();
+        tokio::time::pause();
+        assert!(matches!(
+            stream.next_order().await,
+            Some(Err(Error::Socket(_)))
+        ));
     }
 }

@@ -14,8 +14,6 @@ pub struct RewardCard {
     pub slot: f32,
     pub name: String,
     pub found: bool,
-    #[serde(skip)]
-    pub own: bool,
     pub ducats: Option<u16>,
     pub platinum: Option<u32>,
     pub pricing: bool,
@@ -31,7 +29,6 @@ impl RewardCard {
             slot,
             name: item.name.clone(),
             found: true,
-            own: false,
             ducats: item.ducats,
             platinum: None,
             pricing: true,
@@ -45,7 +42,6 @@ impl RewardCard {
             slot,
             name: text,
             found: false,
-            own: false,
             ducats: None,
             platinum: None,
             pricing: false,
@@ -95,7 +91,6 @@ fn build_cards(texts: Vec<(f32, String)>, catalog: &Catalog, own: Option<&str>) 
     if let Some(item) = catalog.items().iter().find(|i| i.game_ref == path) {
         cards[index] = RewardCard::found(slot, item);
     }
-    cards[index].own = true;
     cards
 }
 
@@ -149,6 +144,10 @@ fn run(app: AppHandle, stop: Arc<AtomicBool>) {
             Err(RecvTimeoutError::Disconnected) => break,
         };
         if let Some(tag) = line.as_deref().and_then(reward::game_language) {
+            match crate::catalog::refresh(&app.state::<crate::commands::Db>()) {
+                Ok(outcome) => log::info!("catalog refresh on game launch: {outcome:?}"),
+                Err(e) => log::warn!("catalog refresh on game launch failed: {e}"),
+            }
             language = Some(GameLanguage::load(&app, tag));
         }
         if let Some(line) = line {
@@ -181,7 +180,7 @@ fn run(app: AppHandle, stop: Arc<AtomicBool>) {
 
 /// EE.log is written late, the debug output (DBWIN) comes as the game logs
 #[cfg(windows)]
-pub fn game_lines(stop: Arc<AtomicBool>) -> std::sync::mpsc::Receiver<String> {
+fn game_lines(stop: Arc<AtomicBool>) -> std::sync::mpsc::Receiver<String> {
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         if let Err(e) = read_debug_output(&tx, &stop) {
@@ -226,9 +225,13 @@ fn read_debug_output(
                 if WaitForSingleObject(data, 200) != WAIT_OBJECT_0 {
                     continue;
                 }
+                let pid = *(view.Value as *const u32);
                 let text = (view.Value as *const u8).add(4);
                 std::ptr::copy_nonoverlapping(text, buffer.as_mut_ptr(), buffer.len());
                 result = SetEvent(ready);
+                if !is_game(pid) {
+                    continue;
+                }
                 let end = buffer.iter().position(|&b| b == 0).unwrap_or(buffer.len());
                 if tx
                     .send(String::from_utf8_lossy(&buffer[..end]).into_owned())
@@ -244,6 +247,35 @@ fn read_debug_output(
         let _ = CloseHandle(data);
         let _ = CloseHandle(ready);
         result
+    }
+}
+
+#[cfg(windows)]
+fn is_game(pid: u32) -> bool {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Threading::{
+        OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+        QueryFullProcessImageNameW,
+    };
+    use windows::core::PWSTR;
+
+    unsafe {
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else {
+            return false;
+        };
+        let mut path = [0u16; 1024];
+        let mut len = path.len() as u32;
+        let read = QueryFullProcessImageNameW(
+            process,
+            PROCESS_NAME_WIN32,
+            PWSTR(path.as_mut_ptr()),
+            &mut len,
+        );
+        let _ = CloseHandle(process);
+        read.is_ok()
+            && String::from_utf16_lossy(&path[..len as usize])
+                .to_lowercase()
+                .ends_with("\\warframe.x64.exe")
     }
 }
 
@@ -457,11 +489,8 @@ mod tests {
             .collect()
     }
 
-    fn summary(cards: &[RewardCard]) -> Vec<(&str, bool, bool)> {
-        cards
-            .iter()
-            .map(|c| (c.name.as_str(), c.found, c.own))
-            .collect()
+    fn summary(cards: &[RewardCard]) -> Vec<(&str, bool)> {
+        cards.iter().map(|c| (c.name.as_str(), c.found)).collect()
     }
 
     #[test]
@@ -477,10 +506,7 @@ mod tests {
         );
         assert_eq!(
             summary(&cards),
-            [
-                ("Braton Prime Barrel", true, false),
-                ("Fang Prime Blade", true, true)
-            ]
+            [("Braton Prime Barrel", true), ("Fang Prime Blade", true)]
         );
     }
 
@@ -497,10 +523,7 @@ mod tests {
         );
         assert_eq!(
             summary(&cards),
-            [
-                ("Braton Prime Barrel", true, false),
-                ("Fang Prime Blade", true, true)
-            ]
+            [("Braton Prime Barrel", true), ("Fang Prime Blade", true)]
         );
         assert!(cards[1].pricing);
     }
@@ -510,7 +533,7 @@ mod tests {
         let items = [item("Fang Prime Blade", "/f")];
         let solo = build_cards(Vec::new(), &Catalog::new(items.to_vec()), Some("/f"));
         assert_eq!(solo[0].slot, 0.0);
-        assert_eq!(summary(&solo), [("Fang Prime Blade", true, true)]);
+        assert_eq!(summary(&solo), [("Fang Prime Blade", true)]);
 
         let items = [
             item("Braton Prime Barrel", "/b"),
@@ -534,10 +557,7 @@ mod tests {
         );
         assert_eq!(
             summary(&cards),
-            [
-                ("Braton Prime Barrel", true, false),
-                ("Forma (Diagrama)", false, true)
-            ]
+            [("Braton Prime Barrel", true), ("Forma (Diagrama)", false)]
         );
     }
 }
