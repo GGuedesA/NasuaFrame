@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use crate::model::{Item, Order, OrderType};
 
@@ -93,19 +93,68 @@ pub fn cards(words: &[Word], image_width: f32, card_width: f32) -> Vec<(f32, Str
         .collect()
 }
 
-pub fn best_match<'a>(text: &str, items: &'a [Item]) -> Option<(&'a Item, f32)> {
-    let text = normalize(text);
-    let words: Vec<&str> = text.split(' ').collect();
-    items
-        .iter()
-        .map(|item| {
-            let (name, name_en) = (normalize(&item.name), normalize(&item.name_en));
-            let score = span_score(&words, &name).max(span_score(&words, &name_en));
-            let whole = similarity(&text, &name).max(similarity(&text, &name_en));
-            (item, score, whole)
-        })
-        .max_by(|a, b| a.1.total_cmp(&b.1).then(a.2.total_cmp(&b.2)))
-        .map(|(item, score, _)| (item, score))
+pub fn game_language(first_log_line: &str) -> Option<&str> {
+    first_log_line
+        .split_whitespace()
+        .find_map(|arg| arg.strip_prefix("-language:"))
+}
+
+pub struct Catalog {
+    items: Vec<Item>,
+    names: Vec<Vec<String>>,
+}
+
+impl Catalog {
+    pub fn new(items: Vec<Item>) -> Self {
+        let names = items
+            .iter()
+            .map(|i| vec![normalize(&i.name), normalize(&i.name_en)])
+            .collect();
+        Catalog { items, names }
+    }
+
+    pub fn add_names(&mut self, other: &[Item]) {
+        let by_slug: HashMap<&str, &str> = other
+            .iter()
+            .map(|i| (i.slug.as_str(), i.name.as_str()))
+            .collect();
+        for (item, names) in self.items.iter().zip(&mut self.names) {
+            if let Some(name) = by_slug.get(item.slug.as_str()) {
+                names.push(normalize(name));
+            }
+        }
+    }
+
+    pub fn items(&self) -> &[Item] {
+        &self.items
+    }
+
+    pub fn best_match(&self, text: &str) -> Option<(&Item, f32)> {
+        let text = normalize(text);
+        let words: Vec<&str> = text.split(' ').collect();
+        self.items
+            .iter()
+            .zip(&self.names)
+            .map(|(item, names)| {
+                let score = names
+                    .iter()
+                    .map(|n| span_score(&words, n) * fit(&text, n))
+                    .fold(0.0, f32::max);
+                let whole = names
+                    .iter()
+                    .map(|n| similarity(&text, n))
+                    .fold(0.0, f32::max);
+                (item, score, whole)
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1).then(a.2.total_cmp(&b.2)))
+            .map(|(item, score, _)| (item, score))
+    }
+}
+
+/// a card holds one name, so text much longer than it means a short name hid in a misread long one
+fn fit(text: &str, name: &str) -> f32 {
+    let (text, name) = (text.chars().count() as f32, name.chars().count() as f32);
+    ((name + 4.0) / text).min(1.0)
 }
 
 fn span_score(words: &[&str], name: &str) -> f32 {
@@ -303,12 +352,13 @@ mod tests {
             item("Cano de Akstiletto Prime", "Akstiletto Prime Barrel"),
             item("Sistemas de Ash Prime", "Ash Prime Systems"),
         ];
+        let catalog = Catalog::new(items.to_vec());
 
-        let (found, score) = best_match("Cano de Akstilett0 Prime", &items).unwrap();
+        let (found, score) = catalog.best_match("Cano de Akstilett0 Prime").unwrap();
         assert_eq!(found.name_en, "Akstiletto Prime Barrel");
         assert!(score >= MIN_SCORE);
 
-        let (found, score) = best_match("ASH PRIME SYSTEMS", &items).unwrap();
+        let (found, score) = catalog.best_match("ASH PRIME SYSTEMS").unwrap();
         assert_eq!(found.name_en, "Ash Prime Systems");
         assert_eq!(score, 1.0);
     }
@@ -319,9 +369,10 @@ mod tests {
             item("Lex Prime Blueprint", "Lex Prime Blueprint"),
             item("Lex Prime Barrel", "Lex Prime Barrel"),
         ];
-        let (found, score) = best_match("3' Owned Lex Prime Blueprint", &items).unwrap();
+        let catalog = Catalog::new(items.to_vec());
+        let (found, score) = catalog.best_match("3' Owned Lex Prime Blueprint").unwrap();
         assert_eq!(found.name_en, "Lex Prime Blueprint");
-        assert_eq!(score, 1.0);
+        assert!(score >= MIN_SCORE);
     }
 
     #[test]
@@ -336,18 +387,46 @@ mod tests {
                 item("x", "Ash Prime Systems"),
             ],
         ] {
-            let (found, _) = best_match("Ash Prime Systems Blueprint", &items).unwrap();
+            let catalog = Catalog::new(items.to_vec());
+            let (found, _) = catalog.best_match("Ash Prime Systems Blueprint").unwrap();
             assert_eq!(found.name_en, "Ash Prime Systems Blueprint");
-            let (found, _) = best_match("Ash Prime Systems", &items).unwrap();
+            let (found, _) = catalog.best_match("Ash Prime Systems").unwrap();
             assert_eq!(found.name_en, "Ash Prime Systems");
         }
     }
 
     #[test]
     fn unrelated_text_scores_low() {
-        let items = [item("Sistemas de Ash Prime", "Ash Prime Systems")];
-        let (_, score) = best_match("Squad vote ends in 10", &items).unwrap();
+        let catalog = Catalog::new(vec![item("Sistemas de Ash Prime", "Ash Prime Systems")]);
+        let (_, score) = catalog.best_match("Squad vote ends in 10").unwrap();
         assert!(score < MIN_SCORE);
+    }
+
+    #[test]
+    fn short_name_loses_inside_a_misread_long_one() {
+        let catalog = Catalog::new(vec![item("Gram Prime (Diagrama)", "Gram Prime Blueprint")]);
+        let (_, score) = catalog
+            .best_match("FIB on o' r c Prime (Diagrama)")
+            .unwrap();
+        assert!(score < MIN_SCORE);
+    }
+
+    #[test]
+    fn added_names_match_too() {
+        let mut catalog = Catalog::new(vec![item("Ash Prime Systems", "Ash Prime Systems")]);
+        catalog.add_names(&[item("Sistemas de Ash Prime", "Ash Prime Systems")]);
+        let (found, score) = catalog.best_match("Sistemas de Ash Prime").unwrap();
+        assert_eq!(found.name, "Ash Prime Systems");
+        assert_eq!(score, 1.0);
+    }
+
+    #[test]
+    fn game_language_comes_from_the_launch_args() {
+        assert_eq!(
+            game_language("0.000 Sys [Diag]: Command line: -dx11 -cluster:public -language:pt -x"),
+            Some("pt")
+        );
+        assert_eq!(game_language("0.000 Sys [Diag]: Command line: -dx11"), None);
     }
 
     #[test]

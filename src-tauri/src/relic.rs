@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use nasua_core::model::Item;
-use nasua_core::reward;
+use nasua_core::reward::{self, Catalog};
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
@@ -57,10 +57,10 @@ impl RewardCard {
 
 /// own reward not matched on screen takes the first unread card, ocr missed it or it's untradable.
 /// with no card left it goes to the first free slot, the center for a solo run
-fn build_cards(texts: Vec<(f32, String)>, items: &[Item], own: Option<&str>) -> Vec<RewardCard> {
+fn build_cards(texts: Vec<(f32, String)>, catalog: &Catalog, own: Option<&str>) -> Vec<RewardCard> {
     let mut cards: Vec<RewardCard> = texts
         .into_iter()
-        .map(|(slot, text)| match reward::best_match(&text, items) {
+        .map(|(slot, text)| match catalog.best_match(&text) {
             Some((item, score)) if score >= reward::MIN_SCORE => RewardCard::found(slot, item),
             best => {
                 let (name, score) = best.map_or(("-", 0.0), |(i, s)| (i.name.as_str(), s));
@@ -92,7 +92,7 @@ fn build_cards(texts: Vec<(f32, String)>, items: &[Item], own: Option<&str>) -> 
             cards.len() - 1
         });
     let slot = cards[index].slot;
-    if let Some(item) = items.iter().find(|i| i.game_ref == path) {
+    if let Some(item) = catalog.items().iter().find(|i| i.game_ref == path) {
         cards[index] = RewardCard::found(slot, item);
     }
     cards[index].own = true;
@@ -140,14 +140,26 @@ fn run(app: AppHandle, stop: Arc<AtomicBool>) {
 
     let mut own = None;
     let mut prices = HashMap::new();
+    let mut language: Option<GameLanguage> = None;
     let mut shown: Option<Instant> = None;
     while !stop.load(Ordering::Relaxed) {
-        match lines.recv_timeout(Duration::from_millis(500)) {
-            Ok(line) => match reward::log_event(&line) {
+        let line = match lines.recv_timeout(Duration::from_millis(500)) {
+            Ok(line) => Some(line),
+            Err(RecvTimeoutError::Timeout) => None,
+            Err(RecvTimeoutError::Disconnected) => break,
+        };
+        if let Some(tag) = line.as_deref().and_then(reward::game_language) {
+            language = Some(GameLanguage::load(&app, tag));
+        }
+        if let Some(line) = line {
+            match reward::log_event(&line) {
                 Some(LogEvent::OwnReward(game_ref)) => own = Some(game_ref),
                 Some(LogEvent::GotRewards) => {
+                    if language.is_none() {
+                        language = Some(GameLanguage::from_log(&app));
+                    }
                     std::thread::sleep(Duration::from_millis(200));
-                    if let Err(e) = scan(&app, own.take(), &mut prices) {
+                    if let Err(e) = scan(&app, own.take(), &mut prices, language.as_ref()) {
                         log::warn!("relic scan failed: {e}");
                     }
                     shown = Some(Instant::now());
@@ -157,9 +169,7 @@ fn run(app: AppHandle, stop: Arc<AtomicBool>) {
                     shown = None;
                 }
                 None => {}
-            },
-            Err(RecvTimeoutError::Timeout) => {}
-            Err(RecvTimeoutError::Disconnected) => break,
+            }
         }
         if shown.is_some_and(|at| at.elapsed() > Duration::from_secs(30)) {
             hide(&app);
@@ -238,6 +248,62 @@ fn read_debug_output(
 }
 
 #[cfg(windows)]
+#[derive(Default)]
+struct GameLanguage {
+    ocr: Option<String>,
+    names: Vec<Item>,
+}
+
+#[cfg(windows)]
+impl GameLanguage {
+    fn load(app: &AppHandle, tag: &str) -> Self {
+        use nasua_market::rest;
+
+        use crate::commands::Db;
+        use crate::storage::settings;
+
+        let ocr = crate::scan::ocr::languages().ok().and_then(|installed| {
+            installed
+                .into_iter()
+                .find(|l| l == tag || l.starts_with(&format!("{tag}-")))
+        });
+        if ocr.is_none() {
+            log::info!("relic rewards: no windows ocr pack for the game language {tag}");
+        }
+        let app_language = settings::load(&app.state::<Db>().lock().unwrap())
+            .map(|s| s.language)
+            .unwrap_or_default();
+        let names = if tag == "en" || tag == app_language || !rest::LANGUAGES.contains(&tag) {
+            Vec::new()
+        } else {
+            match rest::fetch_items(tag) {
+                Ok(items) => items.into_iter().filter(reward::is_relic_reward).collect(),
+                Err(e) => {
+                    log::warn!("relic rewards: {tag} names failed: {e}");
+                    Vec::new()
+                }
+            }
+        };
+        log::info!("relic rewards: game in {tag}, {} extra names", names.len());
+        GameLanguage { ocr, names }
+    }
+
+    fn from_log(app: &AppHandle) -> Self {
+        use std::io::BufRead;
+
+        let path = std::path::PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default())
+            .join("Warframe")
+            .join("EE.log");
+        let mut first = String::new();
+        let _ = std::fs::File::open(path).map(|f| std::io::BufReader::new(f).read_line(&mut first));
+        match reward::game_language(&first) {
+            Some(tag) => Self::load(app, tag),
+            None => Self::default(),
+        }
+    }
+}
+
+#[cfg(windows)]
 type Prices = std::collections::HashMap<String, (Option<u32>, std::time::Instant)>;
 
 #[cfg(windows)]
@@ -245,6 +311,7 @@ fn scan(
     app: &AppHandle,
     own: Option<String>,
     prices: &mut Prices,
+    language: Option<&GameLanguage>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     use std::time::{Duration, Instant};
 
@@ -257,11 +324,19 @@ fn scan(
     use crate::storage::items;
 
     let started = Instant::now();
-    let (words, prepared) = scan::read_names(&scan::names_strip(&scan::capture_primary()?), None)?;
-    let catalog: Vec<Item> = items::load_all(&app.state::<Db>().lock().unwrap())?
-        .into_iter()
-        .filter(reward::is_relic_reward)
-        .collect();
+    let (words, prepared) = scan::read_names(
+        &scan::names_strip(&scan::capture_primary()?),
+        language.and_then(|l| l.ocr.as_deref()),
+    )?;
+    let mut catalog = Catalog::new(
+        items::load_all(&app.state::<Db>().lock().unwrap())?
+            .into_iter()
+            .filter(reward::is_relic_reward)
+            .collect(),
+    );
+    if let Some(language) = language {
+        catalog.add_names(&language.names);
+    }
     let width = prepared.width() as f32;
     let texts = reward::cards(&words, width, width / 4.0);
     let mut cards = build_cards(texts, &catalog, own.as_deref());
@@ -315,7 +390,7 @@ fn window(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
     if let Some(window) = app.get_webview_window(LABEL) {
         return Ok(window);
     }
-    WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("rewards".into()))
+    let window = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("rewards".into()))
         .title("NasuaFrame")
         .decorations(false)
         .always_on_top(true)
@@ -326,7 +401,9 @@ fn window(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
         .shadow(false)
         .visible(false)
         .transparent(true)
-        .build()
+        .build()?;
+    window.set_ignore_cursor_events(true)?;
+    Ok(window)
 }
 
 #[cfg(windows)]
@@ -395,7 +472,7 @@ mod tests {
         ];
         let cards = build_cards(
             texts(&["Braton Prime Barrel", "Fang Prime Blade"]),
-            &items,
+            &Catalog::new(items.to_vec()),
             Some("/f"),
         );
         assert_eq!(
@@ -415,7 +492,7 @@ mod tests {
         ];
         let cards = build_cards(
             texts(&["Braton Prime Barrel", "Fxng Pr1"]),
-            &items,
+            &Catalog::new(items.to_vec()),
             Some("/f"),
         );
         assert_eq!(
@@ -431,7 +508,7 @@ mod tests {
     #[test]
     fn own_reward_nothing_read_goes_to_a_free_slot() {
         let items = [item("Fang Prime Blade", "/f")];
-        let solo = build_cards(Vec::new(), &items, Some("/f"));
+        let solo = build_cards(Vec::new(), &Catalog::new(items.to_vec()), Some("/f"));
         assert_eq!(solo[0].slot, 0.0);
         assert_eq!(summary(&solo), [("Fang Prime Blade", true, true)]);
 
@@ -439,7 +516,11 @@ mod tests {
             item("Braton Prime Barrel", "/b"),
             item("Fang Prime Blade", "/f"),
         ];
-        let pair = build_cards(texts(&["Braton Prime Barrel"]), &items, Some("/f"));
+        let pair = build_cards(
+            texts(&["Braton Prime Barrel"]),
+            &Catalog::new(items.to_vec()),
+            Some("/f"),
+        );
         assert_eq!(pair[1].slot, -1.5);
     }
 
@@ -448,7 +529,7 @@ mod tests {
         let items = [item("Braton Prime Barrel", "/b")];
         let cards = build_cards(
             texts(&["Braton Prime Barrel", "Forma (Diagrama)"]),
-            &items,
+            &Catalog::new(items.to_vec()),
             Some("/Lotus/Types/Recipes/Components/FormaBlueprint"),
         );
         assert_eq!(

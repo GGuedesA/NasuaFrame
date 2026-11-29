@@ -3,6 +3,8 @@
 
 #[cfg(windows)]
 use nasua_core::model::Item;
+#[cfg(windows)]
+use nasua_core::reward::Catalog;
 
 #[cfg(windows)]
 struct Opts {
@@ -48,8 +50,9 @@ fn main() -> Res<()> {
         return Ok(());
     }
 
+    let catalog = Catalog::new(items);
     if watch {
-        return watch_log(&opts, &items);
+        return watch_log(&opts, &catalog);
     }
     let from_screen = file.is_none();
     let img = match (file, screen) {
@@ -61,7 +64,7 @@ fn main() -> Res<()> {
         }
         _ => return Err("pass a png, --screen SECONDS or --watch".into()),
     };
-    scan(&img, &opts, &items, None)?;
+    scan(&img, &opts, &catalog, None)?;
     if from_screen {
         save_shot(&img)?;
     }
@@ -118,7 +121,7 @@ fn save_shot(shot: &image::RgbaImage) -> Res<()> {
 }
 
 #[cfg(windows)]
-fn watch_log(opts: &Opts, items: &[Item]) -> Res<()> {
+fn watch_log(opts: &Opts, catalog: &Catalog) -> Res<()> {
     use nasua_core::reward::{self, LogEvent};
     use std::sync::Arc;
     use std::sync::atomic::AtomicBool;
@@ -134,7 +137,7 @@ fn watch_log(opts: &Opts, items: &[Item]) -> Res<()> {
                 let result = nasuaframe_lib::scan::capture_primary()
                     .map_err(Into::into)
                     .and_then(|img| {
-                        scan(&img, opts, items, own.as_deref())?;
+                        scan(&img, opts, catalog, own.as_deref())?;
                         save_shot(&img)
                     });
                 if let Err(e) = result {
@@ -150,7 +153,7 @@ fn watch_log(opts: &Opts, items: &[Item]) -> Res<()> {
 }
 
 #[cfg(windows)]
-fn scan(img: &image::RgbaImage, opts: &Opts, items: &[Item], own: Option<&str>) -> Res<()> {
+fn scan(img: &image::RgbaImage, opts: &Opts, catalog: &Catalog, own: Option<&str>) -> Res<()> {
     use nasua_core::reward;
     use nasuaframe_lib::scan;
     use std::time::Instant;
@@ -189,7 +192,7 @@ fn scan(img: &image::RgbaImage, opts: &Opts, items: &[Item], own: Option<&str>) 
         width / 4.0
     };
     for (_, card) in reward::cards(&words, width, card_width) {
-        let Some((item, score)) = reward::best_match(&card, items) else {
+        let Some((item, score)) = catalog.best_match(&card) else {
             continue;
         };
         let found = score >= reward::MIN_SCORE;
@@ -214,7 +217,7 @@ fn scan(img: &image::RgbaImage, opts: &Opts, items: &[Item], own: Option<&str>) 
     }
 
     if let Some(game_ref) = own {
-        match items.iter().find(|i| i.game_ref == game_ref) {
+        match catalog.items().iter().find(|i| i.game_ref == game_ref) {
             Some(item) => {
                 println!("me  not read -> {} ({})", item.name, item.name_en);
                 show_price(item);
