@@ -1,4 +1,4 @@
-//! cargo run -p nasuaframe --example scan -- <shot.png | --screen SECONDS | --watch> [--lang pt-BR] [--save out.png] [--items names.txt] [--full]
+//! cargo run -p nasuaframe --example scan -- <shot.png | --screen SECONDS> [--lang pt-BR] [--save out.png] [--items names.txt] [--full]
 //! names.txt has one item per line, `name` or `name;english name`, used instead of the app catalog
 
 #[cfg(windows)]
@@ -21,7 +21,7 @@ fn main() -> Res<()> {
     use std::time::Duration;
 
     let mut args = std::env::args().skip(1);
-    let (mut file, mut screen, mut watch, mut list) = (None, None, false, None);
+    let (mut file, mut screen, mut list) = (None, None, None);
     let mut opts = Opts {
         lang: None,
         full: false,
@@ -30,7 +30,6 @@ fn main() -> Res<()> {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--screen" => screen = Some(args.next().ok_or("--screen needs seconds")?.parse()?),
-            "--watch" => watch = true,
             "--lang" => opts.lang = Some(args.next().ok_or("--lang needs a tag")?),
             "--full" => opts.full = true,
             "--save" => opts.save = Some(args.next().ok_or("--save needs a path")?),
@@ -51,9 +50,6 @@ fn main() -> Res<()> {
     }
 
     let catalog = Catalog::new(items);
-    if watch {
-        return watch_log(&opts, &catalog);
-    }
     let from_screen = file.is_none();
     let img = match (file, screen) {
         (Some(path), _) => image::open(path)?.to_rgba8(),
@@ -62,9 +58,9 @@ fn main() -> Res<()> {
             std::thread::sleep(Duration::from_secs(secs));
             nasuaframe_lib::scan::capture_primary()?
         }
-        _ => return Err("pass a png, --screen SECONDS or --watch".into()),
+        _ => return Err("pass a png or --screen SECONDS".into()),
     };
-    scan(&img, &opts, &catalog, None)?;
+    scan(&img, &opts, &catalog)?;
     if from_screen {
         save_shot(&img)?;
     }
@@ -121,39 +117,7 @@ fn save_shot(shot: &image::RgbaImage) -> Res<()> {
 }
 
 #[cfg(windows)]
-fn watch_log(opts: &Opts, catalog: &Catalog) -> Res<()> {
-    use nasua_core::reward::{self, LogEvent};
-    use std::sync::Arc;
-    use std::sync::atomic::AtomicBool;
-    use std::time::Duration;
-
-    println!("listening to the game");
-    let mut own = None;
-    for line in nasuaframe_lib::relic::game_lines(Arc::new(AtomicBool::new(false))) {
-        match reward::log_event(&line) {
-            Some(LogEvent::OwnReward(game_ref)) => own = Some(game_ref),
-            Some(LogEvent::GotRewards) => {
-                std::thread::sleep(Duration::from_millis(650));
-                let result = nasuaframe_lib::scan::capture_primary()
-                    .map_err(Into::into)
-                    .and_then(|img| {
-                        scan(&img, opts, catalog, own.as_deref())?;
-                        save_shot(&img)
-                    });
-                if let Err(e) = result {
-                    eprintln!("scan failed: {e}");
-                }
-                own = None;
-            }
-            Some(LogEvent::Closed) => println!("reward screen closed\n"),
-            None => {}
-        }
-    }
-    Err("game debug output stopped".into())
-}
-
-#[cfg(windows)]
-fn scan(img: &image::RgbaImage, opts: &Opts, catalog: &Catalog, own: Option<&str>) -> Res<()> {
+fn scan(img: &image::RgbaImage, opts: &Opts, catalog: &Catalog) -> Res<()> {
     use nasua_core::reward;
     use nasuaframe_lib::scan;
     use std::time::Instant;
@@ -184,7 +148,6 @@ fn scan(img: &image::RgbaImage, opts: &Opts, catalog: &Catalog, own: Option<&str
     }
     println!("\n");
 
-    let mut own = own;
     let width = prepared.width() as f32;
     let card_width = if opts.full {
         scan::CARD_WIDTH * prepared.height() as f32
@@ -196,15 +159,7 @@ fn scan(img: &image::RgbaImage, opts: &Opts, catalog: &Catalog, own: Option<&str
             continue;
         };
         let found = score >= reward::MIN_SCORE;
-        let mine = found && own == Some(item.game_ref.as_str());
-        if mine {
-            own = None;
-        }
-        let mark = match (mine, found) {
-            (true, _) => "me",
-            (_, true) => "ok",
-            _ => "--",
-        };
+        let mark = if found { "ok" } else { "--" };
         println!(
             "{mark} {score:.2}  {card:?} -> {} ({})",
             item.name, item.name_en
@@ -213,16 +168,6 @@ fn scan(img: &image::RgbaImage, opts: &Opts, catalog: &Catalog, own: Option<&str
             show_price(item);
         } else {
             println!("          untradable or not read");
-        }
-    }
-
-    if let Some(game_ref) = own {
-        match catalog.items().iter().find(|i| i.game_ref == game_ref) {
-            Some(item) => {
-                println!("me  not read -> {} ({})", item.name, item.name_en);
-                show_price(item);
-            }
-            None => println!("me  untradable -> {game_ref}"),
         }
     }
     Ok(())

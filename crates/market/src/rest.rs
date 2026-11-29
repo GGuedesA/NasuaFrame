@@ -4,6 +4,8 @@
 
 use std::collections::HashMap;
 use std::fmt;
+use std::sync::LazyLock;
+use std::time::Duration;
 
 use nasua_core::model::{Item, Order, Platform};
 use serde::Deserialize;
@@ -87,9 +89,18 @@ fn get(path: &str) -> Result<String, Error> {
     read(request(path))
 }
 
+static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
+    ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(30)))
+        .build()
+        .new_agent()
+});
+
 fn request(path: &str) -> ureq::RequestBuilder<ureq::typestate::WithoutBody> {
     crate::install_tls();
-    ureq::get(format!("{REST_BASE}{path}")).header("User-Agent", USER_AGENT)
+    AGENT
+        .get(format!("{REST_BASE}{path}"))
+        .header("User-Agent", USER_AGENT)
 }
 
 fn read(request: ureq::RequestBuilder<ureq::typestate::WithoutBody>) -> Result<String, Error> {

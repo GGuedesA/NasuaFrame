@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 - Relic reward prices: on the reward screen, each card shows its platinum price and ducats, and the most valuable one is marked. Turn it on in settings. Windows only for now.
+- The item list updates when the game starts.
+- Fixed alerts and lists stopping after a network drop or the PC waking from sleep.
 
 ## [0.1.2] - 2026-11-23
 
