@@ -86,15 +86,77 @@ pub fn read_names(
     Ok((ocr::read(&colored, language)?, colored))
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Area {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Area {
+    fn clip(self, inner: Area) -> Area {
+        let (right, bottom) = (self.x + self.width as i32, self.y + self.height as i32);
+        let x = inner.x.clamp(self.x, right);
+        let y = inner.y.clamp(self.y, bottom);
+        Area {
+            x,
+            y,
+            width: (inner.x + inner.width as i32).clamp(x, right).abs_diff(x),
+            height: (inner.y + inner.height as i32).clamp(y, bottom).abs_diff(y),
+        }
+    }
+}
+
 #[cfg(windows)]
-pub fn capture_primary() -> Result<RgbaImage, xcap::XCapError> {
+fn primary() -> Result<xcap::Monitor, xcap::XCapError> {
     let monitors = xcap::Monitor::all()?;
-    let monitor = monitors
+    monitors
         .iter()
         .find(|m| m.is_primary().unwrap_or(false))
         .or(monitors.first())
-        .ok_or_else(|| xcap::XCapError::new("no monitor found"))?;
-    monitor.capture_image()
+        .cloned()
+        .ok_or_else(|| xcap::XCapError::new("no monitor found"))
+}
+
+#[cfg(windows)]
+pub fn capture_primary() -> Result<RgbaImage, xcap::XCapError> {
+    primary()?.capture_image()
+}
+
+#[cfg(windows)]
+pub fn capture_game(is_game: impl Fn(u32) -> bool) -> Result<(RgbaImage, Area), xcap::XCapError> {
+    let size = |w: &xcap::Window| w.width().unwrap_or(0) * w.height().unwrap_or(0);
+    let game = xcap::Window::all()?
+        .into_iter()
+        .filter(|w| w.pid().is_ok_and(&is_game) && !w.is_minimized().unwrap_or(true))
+        .max_by_key(size);
+    let monitor = match &game {
+        Some(window) => window.current_monitor()?,
+        None => primary()?,
+    };
+    let screen = Area {
+        x: monitor.x()?,
+        y: monitor.y()?,
+        width: monitor.width()?,
+        height: monitor.height()?,
+    };
+    let area = match &game {
+        Some(window) => screen.clip(Area {
+            x: window.x()?,
+            y: window.y()?,
+            width: window.width()?,
+            height: window.height()?,
+        }),
+        None => screen,
+    };
+    let shot = monitor.capture_region(
+        area.x.abs_diff(screen.x),
+        area.y.abs_diff(screen.y),
+        area.width,
+        area.height,
+    )?;
+    Ok((shot, area))
 }
 
 #[cfg(windows)]
@@ -214,5 +276,29 @@ mod tests {
         let out = by_color(&img, [100.0, 170.0, 250.0]);
         assert_eq!(out.get_pixel(0, 0).0[0], 0);
         assert_eq!(out.get_pixel(3, 1).0[0], 255);
+    }
+
+    fn area(x: i32, y: i32, width: u32, height: u32) -> Area {
+        Area {
+            x,
+            y,
+            width,
+            height,
+        }
+    }
+
+    #[test]
+    fn clip_keeps_the_part_on_the_monitor() {
+        let second = area(1920, 0, 2560, 1440);
+        assert_eq!(second.clip(area(1920, 0, 2560, 1440)), second);
+        assert_eq!(
+            second.clip(area(2000, 100, 1280, 720)),
+            area(2000, 100, 1280, 720)
+        );
+        assert_eq!(
+            second.clip(area(1800, -50, 1280, 720)),
+            area(1920, 0, 1160, 670)
+        );
+        assert_eq!(second.clip(area(0, 0, 800, 600)).width, 0);
     }
 }

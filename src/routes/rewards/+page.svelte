@@ -12,9 +12,10 @@
 
   onRelicRewards((update) => {
     cards = update;
-    getSettings()
-      .then((s) => setLanguage(s.language))
-      .catch(() => {});
+    if (update.every((c) => c.platinum === null))
+      getSettings()
+        .then((s) => setLanguage(s.language))
+        .catch(() => {});
   });
 
   function price(card: RewardCard): string {

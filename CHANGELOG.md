@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+- Relic reward prices work with the game on any monitor.
+- Fixed a new order sometimes leaving the list right after its alert.
+
 ## [0.2.0] - 2026-11-29
 
 - Relic reward prices: on the reward screen, each card shows its platinum price and ducats, and the most valuable one is marked. Turn it on in settings. Windows only for now.

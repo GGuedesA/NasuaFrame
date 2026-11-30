@@ -218,6 +218,7 @@ async fn snapshot(
         log::warn!("filter {}: item not in the catalog, no snapshot", stored.id);
         return;
     };
+    let before = ids(best.lock().unwrap().get(&stored.id));
     let mut fresh = Vec::new();
     for rank in ranks_to_ask(&stored.filter) {
         tokio::time::sleep(REST_GAP).await;
@@ -257,8 +258,27 @@ async fn snapshot(
     }
     let current = filters.read().unwrap();
     if current.contains(stored) {
-        best.lock().unwrap().insert(stored.id, fresh.clone());
+        let mut best = best.lock().unwrap();
+        if let Some(listed) = best.get(&stored.id) {
+            keep_arrived(&mut fresh, listed, &before, stored.filter.intent);
+        }
+        best.insert(stored.id, fresh.clone());
         emit_list(app, stored.id, Some(fresh));
+    }
+}
+
+fn ids(list: Option<&Vec<BestOrder>>) -> HashSet<String> {
+    list.into_iter().flatten().map(|o| o.id.clone()).collect()
+}
+
+fn keep_arrived(
+    fresh: &mut Vec<BestOrder>,
+    listed: &[BestOrder],
+    before: &HashSet<String>,
+    intent: OrderType,
+) {
+    for order in listed.iter().filter(|o| !before.contains(&o.id)) {
+        insert_best(fresh, order.clone(), intent);
     }
 }
 
@@ -516,6 +536,16 @@ mod tests {
         assert_eq!(ranks_to_ask(&filter), [None]);
         filter.rank = Some(8..=10);
         assert_eq!(ranks_to_ask(&filter), [Some(8), Some(9), Some(10)]);
+    }
+
+    #[test]
+    fn a_refresh_keeps_orders_that_arrived_while_it_ran() {
+        let sold = entry("TestSold", 20);
+        let before = ids(Some(&vec![sold.clone()]));
+        let listed = [sold, entry("TestLive", 25)];
+        let mut fresh = vec![entry("TestListed", 30)];
+        keep_arrived(&mut fresh, &listed, &before, OrderType::Buy);
+        assert_eq!(prices(&fresh), [("TestLive", 25), ("TestListed", 30)]);
     }
 
     #[test]

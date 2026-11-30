@@ -356,8 +356,9 @@ fn scan(
     use crate::storage::items;
 
     let started = Instant::now();
+    let (shot, area) = scan::capture_game(is_game)?;
     let (words, prepared) = scan::read_names(
-        &scan::names_strip(&scan::capture_primary()?),
+        &scan::names_strip(&shot),
         language.and_then(|l| l.ocr.as_deref()),
     )?;
     let mut catalog = Catalog::new(
@@ -381,7 +382,7 @@ fn scan(
         return Ok(());
     }
 
-    show(app)?;
+    show(app, area)?;
     app.emit_to(LABEL, "relic-rewards", &cards)?;
     let mut last_call: Option<Instant> = None;
     for i in 0..cards.len() {
@@ -439,20 +440,16 @@ fn window(app: &AppHandle) -> tauri::Result<tauri::WebviewWindow> {
 }
 
 #[cfg(windows)]
-fn show(app: &AppHandle) -> tauri::Result<()> {
+fn show(app: &AppHandle, game: crate::scan::Area) -> tauri::Result<()> {
     use tauri::{PhysicalPosition, PhysicalSize};
 
     let window = window(app)?;
-    let Some(monitor) = app.primary_monitor()? else {
-        return Ok(());
-    };
-    let (size, origin) = (monitor.size(), monitor.position());
-    let height = size.height as f32;
-    let width = crate::scan::CARD_WIDTH * height * 4.0;
+    let height = game.height as f32;
+    let width = (crate::scan::CARD_WIDTH * height * 4.0).min(game.width as f32);
     window.set_size(PhysicalSize::new(width as u32, (0.09 * height) as u32))?;
     window.set_position(PhysicalPosition::new(
-        origin.x + ((size.width as f32 - width) / 2.0) as i32,
-        origin.y + (0.54 * height) as i32,
+        game.x + ((game.width as f32 - width) / 2.0) as i32,
+        game.y + (0.54 * height) as i32,
     ))?;
     window.show()
 }
