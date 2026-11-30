@@ -2,7 +2,16 @@
 
 A lightweight, open-source desktop companion for Warframe players, for Windows and Linux.
 
-**Status:** early development. Nothing to install yet.
+**Status:** early development, usable on Windows. Linux builds exist but are less tested.
+
+## Install
+
+Download the latest installer from the
+[Releases page](https://github.com/GGuedesA/NasuaFrame/releases/latest):
+`-setup.exe` for Windows, `.AppImage` or `.deb` for Linux. The app updates itself after that.
+
+The installer isn't code-signed, so Windows SmartScreen may warn you. Click
+**More info**, then **Run anyway**.
 
 ## Why this project exists
 
@@ -15,11 +24,42 @@ The goal is to do these things properly, even where a quick hack would work, and
 end up with a tool that I and others actually use. Expect the code to
 change as I learn. Feedback, suggestions and pull requests are welcome.
 
-## Planned features
+## Features
 
-- Real-time warframe.market order alerts with per-item filters
-- One-click copy of the in-game whisper message
-- Automatic updates
+- **Market alerts:** filters per item, with buy or sell, price limit, rank, subtype,
+  platform and trader status. Each filter shows the best 5 orders on warframe.market
+  right now, and a desktop notification pops up when a new order makes that list.
+- **Copy the whisper:** one click copies the in-game message for an order.
+- **Relic reward prices (Windows):** on the relic reward screen, each card shows its
+  platinum price and ducats, and the most valuable one is marked. Turn it on in settings.
+- The app is in English and Portuguese, with item names in the chosen language. Other
+  languages still need translating.
+- Runs in the tray, updates itself.
+
+### Relic reward prices
+
+- Run the game in borderless window mode, on your primary monitor, with the default
+  interface scale.
+- The app reads the game's debug output to know when the reward screen opens, then
+  reads the item names from a screenshot of that part of the screen with the Windows
+  text recognition. Screenshots are never saved. It doesn't read game memory or
+  touch the game's input.
+- The game can be in any language that has a Windows text recognition pack installed.
+  English and the Windows language usually are. Others can be added in Windows
+  Settings, under Time & language, Language & region.
+
+## Planned
+
+- Relic reward prices on Linux
+- Active void fissures and relics
+- More app languages
+
+## Known issues
+
+- Switching the app language can break the layout around the decorations, because
+  words in the other language are longer or shorter.
+- Updates are too quiet: a new version only shows up as a small line in the app,
+  which is easy to miss.
 
 ## Development
 
