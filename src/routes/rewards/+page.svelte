@@ -3,6 +3,8 @@
   import { setLanguage, t } from "#lib/i18n.svelte.ts";
 
   let cards = $state<RewardCard[]>([]);
+  let first = $derived(Math.min(...cards.map((c) => c.slot)));
+  let share = $derived(100 / (Math.max(...cards.map((c) => c.slot)) - first + 1));
   let best = $derived.by(() => {
     if (cards.some((c) => c.pricing)) return null;
     const prices = cards.flatMap((c) => (c.platinum === null ? [] : [c.platinum]));
@@ -36,7 +38,8 @@
     <section
       class:best={best !== null && card.platinum === best}
       class:missing={!card.found}
-      style:left="{(card.slot + 1.5) * 25}%"
+      style:left="{(card.slot - first) * share}%"
+      style:width="{share}%"
     >
       <p class="name">{card.name}</p>
       <p class="price">{price(card)}</p>
@@ -61,7 +64,6 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 25%;
     box-sizing: border-box;
     background: var(--night);
     display: flex;
