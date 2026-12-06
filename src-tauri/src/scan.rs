@@ -94,6 +94,7 @@ pub struct Area {
     pub height: u32,
 }
 
+#[cfg(any(windows, test))]
 impl Area {
     fn clip(self, inner: Area) -> Area {
         let (right, bottom) = (self.x + self.width as i32, self.y + self.height as i32);
