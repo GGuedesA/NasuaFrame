@@ -68,6 +68,7 @@ pub fn run() {
             commands::get_settings,
             commands::save_settings,
             commands::open_log_folder,
+            commands::check_prices,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
