@@ -2,7 +2,8 @@
 
 use std::sync::Mutex;
 
-use nasua_core::model::{Filter, Item, Platform, Status};
+use nasua_core::model::{Filter, Item, Order, OrderType, Platform, Status};
+use nasua_market::rest;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
@@ -17,7 +18,7 @@ use crate::storage::filters::{
 use crate::storage::items;
 use crate::storage::settings::{self, Settings};
 use crate::tray;
-use crate::watcher::{BestLists, Watcher};
+use crate::watcher::{BestLists, BestOrder, Watcher, best_order};
 
 pub type Db = Mutex<Connection>;
 
@@ -249,6 +250,53 @@ pub fn save_settings(app: AppHandle, db: State<Db>, settings: Settings) -> Resul
     Ok(())
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PriceCheck {
+    pub sell: Vec<BestOrder>,
+    pub buy: Vec<BestOrder>,
+}
+
+#[tauri::command]
+pub async fn check_prices(
+    app: AppHandle,
+    item_id: String,
+    platform: String,
+    crossplay: bool,
+    rank: Option<u8>,
+    subtype: Option<String>,
+) -> Result<PriceCheck, String> {
+    let platform = parse_platform(&platform).ok_or("unknown platform")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let item = items::get(&app.state::<Db>().lock().unwrap(), &item_id)
+            .map_err(|e| e.to_string())?
+            .ok_or("item not in the catalog")?;
+        let orders =
+            rest::fetch_top_orders(&item.slug, platform, crossplay, rank, subtype.as_deref())
+                .map_err(|e| e.to_string())?;
+        Ok(price_check(&orders, &item.name_en))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn price_check(orders: &[Order], item_name: &str) -> PriceCheck {
+    let side = |side: OrderType| {
+        let mut list: Vec<BestOrder> = orders
+            .iter()
+            .filter(|o| o.order_type == side)
+            .map(|o| best_order(o, item_name))
+            .collect();
+        list.sort_by_key(|o| o.platinum);
+        list
+    };
+    let mut buy = side(OrderType::Buy);
+    buy.reverse();
+    PriceCheck {
+        sell: side(OrderType::Sell),
+        buy,
+    }
+}
+
 #[tauri::command]
 pub fn open_log_folder(app: AppHandle) -> Result<(), String> {
     let dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
@@ -260,7 +308,7 @@ pub fn open_log_folder(app: AppHandle) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nasua_core::model::OrderType;
+    use nasua_core::model::Trader;
 
     fn fields() -> FilterFields {
         FilterFields {
@@ -335,5 +383,37 @@ mod tests {
         for f in bad {
             assert!(Filter::try_from(f).is_err());
         }
+    }
+
+    fn order(id: &str, order_type: OrderType, platinum: u32) -> Order {
+        Order {
+            id: id.into(),
+            item_id: "item".into(),
+            order_type,
+            platinum,
+            rank: None,
+            subtype: None,
+            user: Trader {
+                ingame_name: "TestTrader".into(),
+                platform: Platform::Pc,
+                crossplay: true,
+                status: Status::Ingame,
+            },
+        }
+    }
+
+    #[test]
+    fn price_check_splits_sides_best_first() {
+        let orders = [
+            order("s1", OrderType::Sell, 30),
+            order("b1", OrderType::Buy, 18),
+            order("s2", OrderType::Sell, 25),
+            order("b2", OrderType::Buy, 22),
+        ];
+        let check = price_check(&orders, "Ash Prime Set");
+        let ids = |list: &[BestOrder]| list.iter().map(|o| o.id.clone()).collect::<Vec<_>>();
+        assert_eq!(ids(&check.sell), ["s2", "s1"]);
+        assert_eq!(ids(&check.buy), ["b2", "b1"]);
+        assert!(check.sell[0].whisper.contains("Ash Prime Set"));
     }
 }

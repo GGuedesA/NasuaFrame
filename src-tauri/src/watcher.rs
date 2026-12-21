@@ -300,7 +300,7 @@ fn insert_best(list: &mut Vec<BestOrder>, order: BestOrder, intent: OrderType) -
     list.iter().any(|o| o.id == id)
 }
 
-fn best_order(order: &Order, item_name: &str) -> BestOrder {
+pub(crate) fn best_order(order: &Order, item_name: &str) -> BestOrder {
     BestOrder {
         id: order.id.clone(),
         platinum: order.platinum,
