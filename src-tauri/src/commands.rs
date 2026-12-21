@@ -4,6 +4,7 @@ use std::sync::Mutex;
 
 use nasua_core::model::{Filter, Item, Order, OrderType, Platform, Status};
 use nasua_market::rest;
+use nasua_market::stats::{self, TradeStats};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
@@ -267,9 +268,7 @@ pub async fn check_prices(
 ) -> Result<PriceCheck, String> {
     let platform = parse_platform(&platform).ok_or("unknown platform")?;
     tauri::async_runtime::spawn_blocking(move || {
-        let item = items::get(&app.state::<Db>().lock().unwrap(), &item_id)
-            .map_err(|e| e.to_string())?
-            .ok_or("item not in the catalog")?;
+        let item = catalog_item(&app, &item_id)?;
         let orders =
             rest::fetch_top_orders(&item.slug, platform, crossplay, rank, subtype.as_deref())
                 .map_err(|e| e.to_string())?;
@@ -277,6 +276,28 @@ pub async fn check_prices(
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn check_trades(
+    app: AppHandle,
+    item_id: String,
+    platform: String,
+) -> Result<Vec<TradeStats>, String> {
+    let platform = parse_platform(&platform).ok_or("unknown platform")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let item = catalog_item(&app, &item_id)?;
+        let trades = rest::fetch_trades(&item.slug, platform).map_err(|e| e.to_string())?;
+        Ok(stats::summarize(trades))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn catalog_item(app: &AppHandle, item_id: &str) -> Result<Item, String> {
+    items::get(&app.state::<Db>().lock().unwrap(), item_id)
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "item not in the catalog".into())
 }
 
 fn price_check(orders: &[Order], item_name: &str) -> PriceCheck {

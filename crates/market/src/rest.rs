@@ -13,8 +13,10 @@ use serde::Deserialize;
 use crate::USER_AGENT;
 use crate::client::platform_slug;
 use crate::events::WireOrder;
+use crate::stats::TradeHour;
 
 const REST_BASE: &str = "https://api.warframe.market/v2";
+const REST_BASE_V1: &str = "https://api.warframe.market/v1";
 
 /// every language warframe.market has item names in
 pub const LANGUAGES: &[&str] = &[
@@ -85,6 +87,13 @@ pub fn fetch_top_orders(
     parse_top_orders(&read(request)?)
 }
 
+pub fn fetch_trades(slug: &str, platform: Platform) -> Result<Vec<TradeHour>, Error> {
+    let url = format!("{REST_BASE_V1}/items/{slug}/statistics");
+    parse_trades(&read(
+        request_url(&url).header("Platform", platform_slug(platform)),
+    )?)
+}
+
 fn get(path: &str) -> Result<String, Error> {
     read(request(path))
 }
@@ -97,10 +106,12 @@ static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
 });
 
 fn request(path: &str) -> ureq::RequestBuilder<ureq::typestate::WithoutBody> {
+    request_url(&format!("{REST_BASE}{path}"))
+}
+
+fn request_url(url: &str) -> ureq::RequestBuilder<ureq::typestate::WithoutBody> {
     crate::install_tls();
-    AGENT
-        .get(format!("{REST_BASE}{path}"))
-        .header("User-Agent", USER_AGENT)
+    AGENT.get(url).header("User-Agent", USER_AGENT)
 }
 
 fn read(request: ureq::RequestBuilder<ureq::typestate::WithoutBody>) -> Result<String, Error> {
@@ -125,6 +136,11 @@ fn parse_top_orders(body: &str) -> Result<Vec<Order>, Error> {
     let envelope: Envelope<WireTop> = serde_json::from_str(body)?;
     let WireTop { sell, buy } = envelope.data;
     Ok(sell.into_iter().chain(buy).map(Order::from).collect())
+}
+
+fn parse_trades(body: &str) -> Result<Vec<TradeHour>, Error> {
+    let statistics: WireStatistics = serde_json::from_str(body)?;
+    Ok(statistics.payload.statistics_closed.last_48_hours)
 }
 
 #[derive(Deserialize)]
@@ -156,6 +172,22 @@ struct WireI18n {
 struct WireTop {
     sell: Vec<WireOrder>,
     buy: Vec<WireOrder>,
+}
+
+#[derive(Deserialize)]
+struct WireStatistics {
+    payload: WirePayload,
+}
+
+#[derive(Deserialize)]
+struct WirePayload {
+    statistics_closed: WireClosed,
+}
+
+#[derive(Deserialize)]
+struct WireClosed {
+    #[serde(rename = "48hours")]
+    last_48_hours: Vec<TradeHour>,
 }
 
 #[derive(Deserialize)]
@@ -296,6 +328,22 @@ mod tests {
     fn no_orders_is_empty() {
         let body = r#"{"apiVersion":"0.25.0","data":{"sell":[],"buy":[]},"error":null}"#;
         assert!(parse_top_orders(body).unwrap().is_empty());
+    }
+
+    #[test]
+    fn parses_closed_trades_of_the_last_48_hours() {
+        let body = r#"{"payload":{"statistics_closed":{
+            "48hours":[
+                {"datetime":"2026-12-19T09:00:00.000+00:00","volume":6,"min_price":110.0,"max_price":120.0,"avg_price":115.0,"median":119.5,"id":"000000000000000000000001","mod_rank":5},
+                {"datetime":"2026-12-19T10:00:00.000+00:00","volume":1,"min_price":4,"max_price":4,"avg_price":4,"median":4,"id":"000000000000000000000002","subtype":"intact"}],
+            "90days":[
+                {"datetime":"2026-09-23T00:00:00.000+00:00","volume":124,"min_price":1.0,"max_price":2.0,"avg_price":1.5,"median":1.5,"id":"000000000000000000000003"}]},
+            "statistics_live":{"48hours":[],"90days":[]}}}"#;
+        let trades = parse_trades(body).unwrap();
+        assert_eq!(trades.len(), 2);
+        assert_eq!(trades[0].median, 119.5);
+        assert_eq!((trades[0].mod_rank, trades[1].mod_rank), (Some(5), None));
+        assert_eq!(trades[1].subtype.as_deref(), Some("intact"));
     }
 
     #[test]

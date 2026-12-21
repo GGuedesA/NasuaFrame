@@ -3,6 +3,7 @@
 pub mod client;
 pub mod events;
 pub mod rest;
+pub mod stats;
 
 pub(crate) const USER_AGENT: &str = concat!(
     "NasuaFrame/",
