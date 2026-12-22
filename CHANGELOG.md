@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
-- Price check: search an item to see its best orders and the prices it traded for in the last 48 hours.
+- Price check: search an item to see its best orders and the prices it traded for in the last 48 hours. A "Create filter" button turns the check into a filter.
 - Relic reward prices work with the game on any monitor.
 - Fixed a new order sometimes leaving the list right after its alert.
 

@@ -33,6 +33,8 @@ export type FilterView = FilterFields & {
   item: Item | null;
 };
 
+export type FilterDraft = FilterFields & { item: Item };
+
 export type CatalogStatus = { version: string | null; error: string | null };
 
 export type BestOrder = {

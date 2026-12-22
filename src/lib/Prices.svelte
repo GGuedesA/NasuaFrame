@@ -2,6 +2,7 @@
   import {
     checkPrices,
     checkTrades,
+    type FilterDraft,
     type Intent,
     type Item,
     type Platform,
@@ -13,6 +14,8 @@
   import ItemSearch from "#lib/ItemSearch.svelte";
   import OrderList from "#lib/OrderList.svelte";
   import { pickTrades } from "#lib/trades.ts";
+
+  let { oncreate }: { oncreate: (draft: FilterDraft) => void } = $props();
 
   let item = $state<Item | null>(null);
   let intent = $state<Intent>("buy");
@@ -83,6 +86,23 @@
     refresh();
   }
 
+  function createFilter(item: Item) {
+    const rank = maxed ? item.maxRank : null;
+    const medians = shownTrades?.map((s) => s.median) ?? [];
+    oncreate({
+      item,
+      itemId: item.id,
+      intent,
+      priceLimit: medians.length ? Math.round(Math.min(...medians)) : 0,
+      rankMin: rank,
+      rankMax: rank,
+      subtype: subtype || null,
+      platform,
+      crossplay,
+      minStatus,
+    });
+  }
+
   function statsTitle(s: TradeStats) {
     const rank = s.rank === null ? "" : t("prices.rank", { rank: s.rank });
     return [rank, s.subtype].filter(Boolean).join(", ") || t("prices.allTrades");
@@ -99,6 +119,9 @@
       <strong>{item.name}</strong>
       <button onclick={() => (item = null)}>{t("form.change")}</button>
       <button class="refresh" onclick={refresh} disabled={loading}>{t("prices.refresh")}</button>
+      <button class="primary" onclick={() => item && createFilter(item)}>
+        {t("prices.createFilter")}
+      </button>
     </header>
 
     <div class="row">

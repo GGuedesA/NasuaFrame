@@ -15,6 +15,7 @@
     updateFilter,
     type BestOrder,
     type CatalogStatus,
+    type FilterDraft,
     type FilterView,
   } from "#lib/api.ts";
   import FilterForm from "#lib/FilterForm.svelte";
@@ -70,6 +71,7 @@
   let filterError = $state("");
   // undefined = form closed, null = new filter
   let editing = $state<FilterView | null | undefined>(undefined);
+  let draft = $state<FilterDraft>();
   let confirmingDelete = $state<number | null>(null);
   let feedProblems = $state<Record<string, string>>({});
   let actionError = $state("");
@@ -88,8 +90,13 @@
     }
   }
 
-  async function changed() {
+  function closeForm() {
     editing = undefined;
+    draft = undefined;
+  }
+
+  async function changed() {
+    closeForm();
     confirmingDelete = null;
     await loadFilters();
   }
@@ -292,7 +299,10 @@
           class="primary add"
           aria-label={t("filters.add")}
           title={t("filters.add")}
-          onclick={() => (editing = null)}
+          onclick={() => {
+            draft = undefined;
+            editing = null;
+          }}
           disabled={!catalog?.version}
         >
           +
@@ -310,7 +320,7 @@
                 aria-current={current?.id === filter.id}
                 onclick={() => {
                   selected = filter.id;
-                  editing = undefined;
+                  closeForm();
                 }}
               >
                 <span class="code">S-{pad(i + 1)}</span>
@@ -354,10 +364,16 @@
         oncancel={() => (screen = back)}
       />
     {:else if pane === "prices"}
-      <Prices />
+      <Prices
+        oncreate={(d) => {
+          draft = d;
+          editing = null;
+          screen = "filters";
+        }}
+      />
     {:else if editing !== undefined}
-      {#key editing}
-        <FilterForm {editing} onsaved={changed} oncancel={() => (editing = undefined)} />
+      {#key draft ?? editing}
+        <FilterForm {editing} {draft} onsaved={changed} oncancel={closeForm} />
       {/key}
     {:else if current}
       {@const filter = current}
