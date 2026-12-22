@@ -11,6 +11,6 @@ pub(crate) const USER_AGENT: &str = concat!(
     " (+https://github.com/GGuedesA/NasuaFrame)"
 );
 
-pub(crate) fn install_tls() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+pub fn install_tls() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
