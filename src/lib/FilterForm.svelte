@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     addFilter,
-    searchItems,
     updateFilter,
     type FilterFields,
     type FilterView,
@@ -11,6 +10,7 @@
     type Status,
   } from "#lib/api.ts";
   import { t } from "#lib/i18n.svelte.ts";
+  import ItemSearch from "#lib/ItemSearch.svelte";
 
   type Props = {
     editing: FilterView | null;
@@ -39,26 +39,12 @@
   let error = $state("");
   let saving = $state(false);
 
-  let query = $state("");
-  let results = $state<Item[]>([]);
-  let searchRun = 0;
-
-  async function search() {
-    const run = ++searchRun;
-    const q = query.trim();
-    const found = q.length < 2 ? [] : await searchItems(q);
-    // an older search finishing late must not overwrite a newer one
-    if (run === searchRun) results = found;
-  }
-
   function pick(item: Item) {
     form.item = item;
     form.anyRank = true;
     form.rankMin = 0;
     form.rankMax = item.maxRank ?? 0;
     form.subtype = "";
-    query = "";
-    results = [];
   }
 
   const isWhole = (n: unknown) => Number.isInteger(n) && (n as number) >= 0;
@@ -111,20 +97,7 @@
         <button type="button" onclick={() => (form.item = null)}>{t("form.change")}</button>
       </div>
     {:else}
-      <input
-        id="item-search"
-        placeholder={t("form.search")}
-        autocomplete="off"
-        bind:value={query}
-        oninput={search}
-      />
-      {#if results.length}
-        <ul class="results">
-          {#each results as item (item.id)}
-            <li><button type="button" onclick={() => pick(item)}>{item.name}</button></li>
-          {/each}
-        </ul>
-      {/if}
+      <ItemSearch id="item-search" onpick={pick} />
     {/if}
   </div>
 
@@ -216,24 +189,5 @@
     display: flex;
     align-items: center;
     gap: 0.6em;
-  }
-
-  .results {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-height: 14em;
-    overflow-y: auto;
-  }
-
-  .results button {
-    width: 100%;
-    text-align: left;
-    border-color: transparent;
-    font-family: inherit;
-    font-size: 1em;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--text);
   }
 </style>

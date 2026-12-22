@@ -93,6 +93,14 @@ h2 {
   color: var(--error);
 }
 
+.hint {
+  padding: 0.8em 0.9em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--soft);
+}
+
 input:not([type="checkbox"], [type="radio"], [type="range"]),
 select {
   border: 1px solid var(--hair);

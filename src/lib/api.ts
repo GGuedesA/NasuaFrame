@@ -47,6 +47,25 @@ export type BestOrder = {
 /** orders null means the list is gone, the filter is off or reloading */
 export type BestOrders = { filterId: number; orders: BestOrder[] | null };
 
+export type PriceCheck = { sell: BestOrder[]; buy: BestOrder[] };
+
+export type PriceQuery = {
+  itemId: string;
+  platform: Platform;
+  crossplay: boolean;
+  rank: number | null;
+  subtype: string | null;
+};
+
+export type TradeStats = {
+  rank: number | null;
+  subtype: string | null;
+  volume: number;
+  min: number;
+  max: number;
+  median: number;
+};
+
 export type Settings = {
   language: string;
   closeToTray: boolean;
@@ -68,6 +87,9 @@ export const addFilter = (filter: FilterFields) => invoke<number>("add_filter", 
 export const updateFilter = (filter: FilterView) => invoke<void>("update_filter", { filter });
 export const deleteFilter = (id: number) => invoke<void>("delete_filter", { id });
 export const searchItems = (query: string) => invoke<Item[]>("search_items", { query });
+export const checkPrices = (query: PriceQuery) => invoke<PriceCheck>("check_prices", query);
+export const checkTrades = (itemId: string, platform: Platform) =>
+  invoke<TradeStats[]>("check_trades", { itemId, platform });
 export const refreshCatalog = () => invoke<CatalogStatus>("refresh_catalog");
 export const openLogFolder = () => invoke<void>("open_log_folder");
 export const listBestOrders = () => invoke<Record<number, BestOrder[]>>("list_best_orders");

@@ -30,6 +30,8 @@ change as I learn. Feedback, suggestions and pull requests are welcome.
   platform and trader status. Each filter shows the best 5 orders on warframe.market
   right now, and a desktop notification pops up when a new order makes that list.
 - **Copy the whisper:** one click copies the in-game message for an order.
+- **Price check:** search an item to see its best 5 sell and buy orders and what it
+  traded for in the last 48 hours.
 - **Relic reward prices (Windows):** on the relic reward screen, each card shows its
   platinum price and ducats, and the most valuable one is marked. Turn it on in settings.
 - The app is in English and Portuguese, with item names in the chosen language. Other
