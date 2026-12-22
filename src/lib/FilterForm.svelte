@@ -2,6 +2,7 @@
   import {
     addFilter,
     updateFilter,
+    type FilterDraft,
     type FilterFields,
     type FilterView,
     type Intent,
@@ -14,14 +15,15 @@
 
   type Props = {
     editing: FilterView | null;
+    draft?: FilterDraft;
     onsaved: () => void;
     oncancel: () => void;
   };
-  let { editing, onsaved, oncancel }: Props = $props();
+  let { editing, draft, onsaved, oncancel }: Props = $props();
 
   // parent remounts the form per filter, so reading props once is enough
   function initial() {
-    const f = editing;
+    const f = editing ?? draft;
     return {
       item: f?.item ?? null,
       intent: f?.intent ?? ("buy" as Intent),

@@ -57,6 +57,7 @@
 
   "prices.title": "Prices",
   "prices.refresh": "Refresh",
+  "prices.createFilter": "Create filter",
   "prices.maxed": "Max rank ({rank})",
   "prices.anySubtype": "Any subtype",
   "prices.online": "Online or in game",
