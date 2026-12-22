@@ -107,7 +107,7 @@
 
   /* lines keep going when the window is taller */
   .sidediv {
-    grid-column: 1 / 2;
+    grid-column: 2 / 3;
     grid-row: 2;
     top: 0;
     bottom: 0;
@@ -120,7 +120,7 @@
   }
 
   .sidelow {
-    grid-column: 1 / 2;
+    grid-column: 2 / 3;
     grid-row: 2;
     bottom: 0;
     left: calc(100% - 25px);
@@ -128,7 +128,7 @@
   }
 
   .botleft {
-    grid-column: 1 / 2;
+    grid-column: 1 / 3;
     grid-row: 2;
     left: 0;
     bottom: 0;
@@ -136,7 +136,7 @@
   }
 
   .botright {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 2;
     right: 0;
     bottom: 0;

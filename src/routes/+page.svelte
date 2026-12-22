@@ -17,10 +17,11 @@
     type CatalogStatus,
     type FilterView,
   } from "#lib/api.ts";
-  import { deal } from "#lib/deal.ts";
   import FilterForm from "#lib/FilterForm.svelte";
   import { setLanguage, t, type Key } from "#lib/i18n.svelte.ts";
+  import OrderList from "#lib/OrderList.svelte";
   import Ornament from "#lib/Ornament.svelte";
+  import Prices from "#lib/Prices.svelte";
   import SettingsForm from "#lib/SettingsForm.svelte";
   import Startup from "#lib/Startup.svelte";
   import { findUpdate, installUpdate } from "#lib/updater.ts";
@@ -126,23 +127,9 @@
     return `${platform}${crossplay}, ${t(`minStatus.${f.minStatus ?? "ingame"}` as Key)}`;
   }
 
-  function details(order: BestOrder) {
-    const status = t(`status.${order.status}` as Key);
-    return order.rank === null ? status : t("orders.rank", { status, rank: order.rank });
-  }
-
-  let showSettings = $state(false);
+  let screen = $state<"filters" | "prices" | "settings">("filters");
+  let back = $state<"filters" | "prices">("filters");
   let best = $state<Record<number, BestOrder[]>>({});
-  let copied = $state("");
-
-  async function copy(order: BestOrder) {
-    try {
-      await navigator.clipboard.writeText(order.whisper);
-      copied = order.id;
-    } catch (e) {
-      actionError = t("orders.copyFailed", { error: String(e) });
-    }
-  }
 
   async function showLogs() {
     try {
@@ -183,7 +170,15 @@
 
   let selected = $state<number | null>(null);
   let current = $derived(filters.find((f) => f.id === selected) ?? filters[0]);
-  let pane = $derived(showSettings ? "settings" : editing !== undefined ? "form" : "readout");
+  let pane = $derived(screen !== "filters" ? screen : editing !== undefined ? "form" : "readout");
+
+  function toggleSettings() {
+    if (screen === "settings") screen = back;
+    else {
+      back = screen;
+      screen = "settings";
+    }
+  }
 
   function track(f: FilterView) {
     if (!f.enabled) return "idle";
@@ -222,7 +217,7 @@
   </div>
 </div>
 
-<div class="cockpit">
+<div class="cockpit" class:wide={screen !== "filters"}>
   <Ornament name="symbols" />
   <Ornament name="topright" />
   <Ornament name="sidediv" />
@@ -261,67 +256,87 @@
         <span class="value">{updateStatus}</span>
       </div>
     {/if}
-    <button class="settings" class:on={showSettings} onclick={() => (showSettings = !showSettings)}>
+    <button class="screen" class:on={screen === "settings"} onclick={toggleSettings}>
       {t("settings.open")}
     </button>
   </div>
 
-  <aside class="rail">
-    <div class="rail-head">
-      <h2>{t("filters.title")}</h2>
-      <span class="count">{pad(filters.length)}</span>
-      <button
-        class="primary add"
-        aria-label={t("filters.add")}
-        title={t("filters.add")}
-        onclick={() => {
-          showSettings = false;
-          editing = null;
-        }}
-        disabled={!catalog?.version}
-      >
-        +
-      </button>
-    </div>
+  <nav class="nav">
+    <button
+      class:on={screen === "filters"}
+      aria-current={screen === "filters" ? "page" : undefined}
+      onclick={() => (screen = "filters")}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z" /></svg>
+      {t("filters.title")}
+    </button>
+    <button
+      class:on={screen === "prices"}
+      aria-current={screen === "prices" ? "page" : undefined}
+      onclick={() => (screen = "prices")}
+      disabled={!catalog?.version}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 19v-7M11 19V5M17 19v-10M2 19h20" />
+      </svg>
+      {t("prices.title")}
+    </button>
+  </nav>
 
-    {#if filters.length}
-      <ul class="slots">
-        {#each filters as filter, i (filter.id)}
-          {@const state = track(filter)}
-          <li>
-            <button
-              class="slot {state}"
-              class:current={current?.id === filter.id && pane === "readout"}
-              aria-current={current?.id === filter.id}
-              onclick={() => {
-                selected = filter.id;
-                editing = undefined;
-                showSettings = false;
-              }}
-            >
-              <span class="code">S-{pad(i + 1)}</span>
-              <span class="name">
-                {filter.item?.name ?? t("filters.unknownItem", { id: filter.itemId })}
-              </span>
-              <span class="limit">
-                {t(filter.intent === "buy" ? "slot.buy" : "slot.sell", {
-                  price: filter.priceLimit,
-                })}
-              </span>
-              <span class="state">
-                {#if state === "scanning"}<i class="scan"></i>{/if}
-                {t(`slot.${state}`)}
-              </span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="hint">{t("filters.none")}</p>
-    {/if}
+  {#if screen === "filters"}
+    <aside class="rail">
+      <div class="rail-head">
+        <h2>{t("filters.title")}</h2>
+        <span class="count">{pad(filters.length)}</span>
+        <button
+          class="primary add"
+          aria-label={t("filters.add")}
+          title={t("filters.add")}
+          onclick={() => (editing = null)}
+          disabled={!catalog?.version}
+        >
+          +
+        </button>
+      </div>
 
-    <button class="logs" onclick={showLogs}>{t("logs.open")}</button>
-  </aside>
+      {#if filters.length}
+        <ul class="slots">
+          {#each filters as filter, i (filter.id)}
+            {@const state = track(filter)}
+            <li>
+              <button
+                class="slot {state}"
+                class:current={current?.id === filter.id && pane === "readout"}
+                aria-current={current?.id === filter.id}
+                onclick={() => {
+                  selected = filter.id;
+                  editing = undefined;
+                }}
+              >
+                <span class="code">S-{pad(i + 1)}</span>
+                <span class="name">
+                  {filter.item?.name ?? t("filters.unknownItem", { id: filter.itemId })}
+                </span>
+                <span class="limit">
+                  {t(filter.intent === "buy" ? "slot.buy" : "slot.sell", {
+                    price: filter.priceLimit,
+                  })}
+                </span>
+                <span class="state">
+                  {#if state === "scanning"}<i class="scan"></i>{/if}
+                  {t(`slot.${state}`)}
+                </span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="hint">{t("filters.none")}</p>
+      {/if}
+
+      <button class="logs" onclick={showLogs}>{t("logs.open")}</button>
+    </aside>
+  {/if}
 
   <section class="pane">
     {#each problems as [feed, problem] (feed)}
@@ -333,11 +348,13 @@
     {#if pane === "settings"}
       <SettingsForm
         onsaved={() => {
-          showSettings = false;
+          screen = back;
           refreshCatalog();
         }}
-        oncancel={() => (showSettings = false)}
+        oncancel={() => (screen = back)}
       />
+    {:else if pane === "prices"}
+      <Prices />
     {:else if editing !== undefined}
       {#key editing}
         <FilterForm {editing} onsaved={changed} oncancel={() => (editing = undefined)} />
@@ -379,25 +396,7 @@
           {#if !orders}
             <p class="hint">{t("orders.looking")}</p>
           {:else if orders.length}
-            <ul class="orders">
-              {#each orders as order (order.id)}
-                {@const gauge = deal(filter.intent, filter.priceLimit, order.platinum)}
-                <li>
-                  <span class="plat">{order.platinum}<i>p</i></span>
-                  <div class="who">
-                    <span class="trader">{order.trader}</span>
-                    <small>{details(order)}</small>
-                  </div>
-                  <div class="gauge" title={gauge.label}>
-                    <i style:width="{Math.max(gauge.depth, 0.03) * 100}%"></i>
-                    <span>{gauge.label}</span>
-                  </div>
-                  <button onclick={() => copy(order)}>
-                    {t(copied === order.id ? "orders.copied" : "orders.copy")}
-                  </button>
-                </li>
-              {/each}
-            </ul>
+            <OrderList {orders} limit={{ intent: filter.intent, price: filter.priceLimit }} />
           {:else}
             <p class="hint">{t("orders.none")}</p>
           {/if}
@@ -480,8 +479,16 @@
     position: relative;
     height: calc(100vh - 32px);
     display: grid;
-    grid-template-columns: minmax(210px, 30%) 1fr;
+    grid-template-columns: auto minmax(210px, 30%) 1fr;
     grid-template-rows: auto 1fr;
+  }
+
+  .cockpit.wide {
+    grid-template-columns: auto 0 1fr;
+  }
+
+  .cockpit.wide > :global(:is(.sidediv, .sidelow)) {
+    display: none;
   }
 
   .cockpit p {
@@ -552,7 +559,7 @@
     background: var(--bad);
   }
 
-  .settings {
+  .screen {
     flex: none;
     margin-left: auto;
     border: none;
@@ -560,8 +567,45 @@
     border-radius: 0;
   }
 
-  .settings.on {
+  .screen.on {
     color: var(--accent);
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    padding: 0.6em 0;
+    border-right: 1px solid var(--hair);
+  }
+
+  .nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.7em 0.6em;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 0;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .nav button.on {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--field-bg);
+  }
+
+  .nav svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .rail {
@@ -731,20 +775,13 @@
     }
   }
 
-  .hint {
-    padding: 0.8em 0.9em;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--soft);
-  }
-
   .logs {
     margin: 0.6em;
     background: var(--bg);
   }
 
   .pane {
+    grid-column: 3;
     position: relative;
     min-width: 0;
     min-height: 0;
@@ -856,91 +893,6 @@
   .danger:hover:not(:disabled) {
     color: var(--bad);
     border-color: var(--bad);
-  }
-
-  .orders {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4em;
-  }
-
-  .orders li {
-    display: grid;
-    grid-template-columns: 4.5em minmax(0, 1fr) minmax(5em, 9em) auto;
-    align-items: center;
-    gap: 0.9em;
-    padding: 0.5em 0.8em;
-    background: var(--surface);
-  }
-
-  .orders li:first-child {
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
-
-  .plat {
-    font-family: var(--font-mono);
-    font-size: 17px;
-    font-weight: 600;
-    text-align: right;
-    color: var(--band-dark);
-  }
-
-  .plat i {
-    font-style: normal;
-    font-size: 11px;
-    margin-left: 1px;
-    opacity: 0.7;
-  }
-
-  .who {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .trader {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .who small {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--soft);
-  }
-
-  .gauge {
-    position: relative;
-    height: 16px;
-    background: repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px 10%);
-    border: 1px solid var(--hair);
-  }
-
-  .gauge i {
-    position: absolute;
-    inset: 2px auto 2px 2px;
-    max-width: calc(100% - 4px);
-    background: var(--band-light);
-  }
-
-  .orders li:first-child .gauge i {
-    background: var(--accent);
-  }
-
-  .gauge span {
-    position: absolute;
-    right: 4px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    color: var(--soft);
   }
 
   @media (prefers-reduced-motion: reduce) {
